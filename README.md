@@ -1,5 +1,6 @@
 # ShopMyUniform
 
+[Setup, security review, deployment requirements and measured performance](OPERATIONS.md)
 A full-stack school-uniform e-commerce platform built using the MERN stack with an integrated AI Customer Support Agent powered by Google Gemini.
 
 ShopMyUniform allows parents and students to select their school, browse uniforms and accessories, search products, manage their cart, place orders, and track existing orders. The AI support agent can answer product, sizing, delivery, order, and return/exchange questions using real application data from MongoDB.

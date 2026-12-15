@@ -5,17 +5,17 @@ export default {
     extend: {
       colors: {
         navy: {
-          DEFAULT: "#1B3A6B", // brand blue - nav bar, headings, primary buttons
-          light: "#2F5FAE", // hover state
-          dark: "#26272B", // near-black, used for body text
+          DEFAULT: "#124937", // brand blue - nav bar, headings, primary buttons
+          light: "#21694e", // hover state
+          dark: "#132f27", // near-black, used for body text
         },
-        maroon: "#FB641B", // accent orange - sale tags, category labels
-        cream: "#F1F3F6", // light neutral page background
-        mustard: "#FF9F00", // accent orange/gold - highlights, badges
+        maroon: "#12664A", // accent orange - sale tags, category labels
+        cream: "#FAFAF7", // light neutral page background
+        mustard: "#F4B632", // accent orange/gold - highlights, badges
       },
       fontFamily: {
-        display: ["Inter", "sans-serif"],
-        body: ["Inter", "sans-serif"],
+        display: ["DM Sans Variable", "sans-serif"],
+        body: ["DM Sans Variable", "sans-serif"],
       },
     },
   },

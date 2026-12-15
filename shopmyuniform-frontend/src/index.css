@@ -78,25 +78,6 @@ body {
    CATEGORY / SCHOOL / PRODUCT CARDS
 -------------------------------------------------- */
 
-.category-card {
-  @apply flex flex-col items-center rounded-xl
-    border border-navy/10
-    bg-white
-    px-3 py-6
-    shadow-sm
-    transition-all duration-200;
-}
-
-.category-card:hover {
-  @apply -translate-y-1 border-navy/20 shadow-md;
-}
-
-.category-icon {
-  @apply flex h-14 w-14 items-center justify-center
-    rounded-full bg-cream text-navy
-    transition-transform duration-200;
-}
-
 .school-card {
   @apply rounded-xl
     border border-white/10
@@ -111,7 +92,9 @@ body {
 }
 
 .product-card {
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
 }
 
 .product-card:hover {
@@ -133,7 +116,9 @@ body {
 .reveal {
   opacity: 0;
   transform: translateY(28px);
-  transition: opacity 0.6s ease, transform 0.6s ease;
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s ease;
 }
 
 .reveal-visible {
@@ -168,6 +153,8 @@ body {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    animation-delay: 0s !important;
   }
   .reveal {
     opacity: 1;

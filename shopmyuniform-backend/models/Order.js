@@ -8,12 +8,13 @@ const orderItemSchema = new mongoose.Schema(
     quantity: { type: Number, required: true },
     price: { type: Number, required: true },
   },
-  { _id: false }
+  { _id: false },
 );
 
 const orderSchema = new mongoose.Schema(
   {
     orderNumber: { type: String, required: true, unique: true }, // e.g. SMU1024
+    checkoutKey: { type: String, select: false },
     user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
     items: [orderItemSchema],
     total: { type: Number, required: true },
@@ -37,7 +38,12 @@ const orderSchema = new mongoose.Schema(
     expectedDeliveryDate: { type: Date },
     deliveredAt: { type: Date },
   },
-  { timestamps: true }
+  { timestamps: true, optimisticConcurrency: true },
 );
 
+orderSchema.index({ user: 1, createdAt: -1, _id: -1 });
+orderSchema.index(
+  { user: 1, checkoutKey: 1 },
+  { unique: true, partialFilterExpression: { checkoutKey: { $type: "string" } } },
+);
 export default mongoose.model("Order", orderSchema);

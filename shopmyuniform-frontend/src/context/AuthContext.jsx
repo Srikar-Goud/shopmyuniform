@@ -1,61 +1,37 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import api from "../api/axios";
+import api, { refresh, setSession } from "../api/axios";
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => {
-    const stored = localStorage.getItem("smu_user");
-    return stored ? JSON.parse(stored) : null;
-  });
+  const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem("smu_token");
-    if (!token) {
-      setLoading(false);
-      return;
-    }
-    api
-      .get("/auth/me")
-      .then(({ data }) => {
-        setUser(data.user);
-        localStorage.setItem("smu_user", JSON.stringify(data.user));
-      })
-      .catch(() => {
-        localStorage.removeItem("smu_token");
-        localStorage.removeItem("smu_user");
-        setUser(null);
-      })
+    localStorage.removeItem("smu_user");
+    localStorage.removeItem("smu_token");
+    refresh()
+      .then(setUser)
+      .catch(() => setUser(null))
       .finally(() => setLoading(false));
   }, []);
 
-  const login = async (email, password) => {
-    const { data } = await api.post("/auth/login", { email, password });
-    localStorage.setItem("smu_token", data.token);
-    localStorage.setItem("smu_user", JSON.stringify(data.user));
+  const authenticate = async (path, payload) => {
+    const { data } = await api.post(path, payload);
+    setSession(data);
     setUser(data.user);
     return data.user;
   };
-
-  const register = async (payload) => {
-    const { data } = await api.post("/auth/register", payload);
-    localStorage.setItem("smu_token", data.token);
-    localStorage.setItem("smu_user", JSON.stringify(data.user));
-    setUser(data.user);
-    return data.user;
-  };
-
+  const login = (email, password) => authenticate("/auth/login", { email, password });
+  const register = (payload) => authenticate("/auth/register", payload);
   const updateProfile = async (payload) => {
     const { data } = await api.put("/auth/me", payload);
-    localStorage.setItem("smu_user", JSON.stringify(data.user));
     setUser(data.user);
     return data.user;
   };
-
-  const logout = () => {
-    localStorage.removeItem("smu_token");
-    localStorage.removeItem("smu_user");
+  const logout = async () => {
+    await api.post("/auth/logout", {});
+    setSession(null);
     setUser(null);
   };
 
@@ -65,5 +41,4 @@ export function AuthProvider({ children }) {
     </AuthContext.Provider>
   );
 }
-
 export const useAuth = () => useContext(AuthContext);

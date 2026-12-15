@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useCallback } from "react";
+import { createContext, useContext, useEffect, useState, useCallback } from "react";
 import api from "../api/axios";
 import { useAuth } from "./AuthContext";
 
@@ -20,6 +20,10 @@ export function CartProvider({ children }) {
       // ignore - user may not be logged in yet
     }
   }, [user]);
+
+  useEffect(() => {
+    refreshCart();
+  }, [refreshCart]);
 
   const addToCart = async (productId, size, quantity = 1) => {
     const { data } = await api.post("/cart/items", { productId, size, quantity });

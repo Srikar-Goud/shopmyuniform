@@ -14,9 +14,21 @@ const STATUS_STYLES = {
 
 export default function Orders() {
   const [orders, setOrders] = useState(null);
+  const [cursor, setCursor] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const load = async (after) => {
+    setLoading(true);
+    try {
+      const { data } = await api.get("/orders/my-orders", { params: { cursor: after } });
+      setOrders((prev) => (after ? [...prev, ...data.orders] : data.orders));
+      setCursor(data.nextCursor);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    api.get("/orders/my-orders").then(({ data }) => setOrders(data.orders));
+    load();
   }, []);
 
   return (
@@ -35,17 +47,28 @@ export default function Orders() {
       ) : (
         <div className="mt-8 divide-y divide-navy/10 rounded-lg border border-navy/10 bg-white">
           {orders.map((o) => (
-            <Link key={o._id} to={`/orders/${o.orderNumber}`} className="flex items-center justify-between p-4 hover:bg-navy/5">
+            <Link
+              key={o._id}
+              to={`/orders/${o.orderNumber}`}
+              className="flex items-center justify-between p-4 hover:bg-navy/5"
+            >
               <div>
                 <p className="font-semibold text-navy">{o.orderNumber}</p>
                 <p className="text-xs text-navy/50">Placed {new Date(o.createdAt).toLocaleDateString()}</p>
               </div>
               <div className="text-right">
                 <p className="font-medium text-navy">₹{o.total}</p>
-                <span className={`badge mt-1 ${STATUS_STYLES[o.status] || "bg-gray-100 text-gray-700"}`}>{o.status}</span>
+                <span className={`badge mt-1 ${STATUS_STYLES[o.status] || "bg-gray-100 text-gray-700"}`}>
+                  {o.status}
+                </span>
               </div>
             </Link>
           ))}
+          {cursor && (
+            <button disabled={loading} className="btn-secondary" onClick={() => load(cursor)}>
+              More orders
+            </button>
+          )}
         </div>
       )}
     </div>

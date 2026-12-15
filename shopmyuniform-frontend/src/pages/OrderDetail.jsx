@@ -18,7 +18,8 @@ export default function OrderDetail() {
 
   if (!order) return <p className="py-16 text-center text-navy/50">Loading...</p>;
 
-  const canReturn = order.status === "Delivered";
+  const canReturn =
+    order.status === "Delivered" && Date.now() - Date.parse(order.deliveredAt) <= 15 * 86400000;
 
   const submitReturn = async (e) => {
     e.preventDefault();
@@ -38,7 +39,7 @@ export default function OrderDetail() {
   return (
     <div className="mx-auto max-w-2xl px-5 py-10">
       <div className="flex items-center justify-between">
-        <h1 className="font-display text-2xl font-semibold text-navy">Order {order.orderNumber}</h1>
+        <h1 className="break-all font-display text-2xl font-semibold text-navy">Order {order.orderNumber}</h1>
         <span className="badge bg-navy/10 text-navy">{order.status}</span>
       </div>
       <p className="mt-1 text-sm text-navy/50">Placed on {new Date(order.createdAt).toLocaleString()}</p>

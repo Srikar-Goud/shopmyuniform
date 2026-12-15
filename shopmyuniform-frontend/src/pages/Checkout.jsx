@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
@@ -15,6 +15,7 @@ export default function Checkout() {
     state: user?.address?.state || "",
     pincode: user?.address?.pincode || "",
   });
+  const key = useRef(null);
   const [placing, setPlacing] = useState(false);
   const [error, setError] = useState("");
 
@@ -25,7 +26,14 @@ export default function Checkout() {
     setPlacing(true);
     setError("");
     try {
-      const { data } = await api.post("/orders/checkout", { shippingAddress: address });
+      key.current ??= crypto.randomUUID();
+      const { data } = await api.post(
+        "/orders/checkout",
+        { shippingAddress: address },
+        {
+          headers: { "Idempotency-Key": key.current },
+        },
+      );
       await refreshCart();
       navigate(`/orders/${data.order.orderNumber}`);
     } catch (err) {
@@ -63,21 +71,41 @@ export default function Checkout() {
         {error && <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
         <div>
           <label className="mb-1 block text-sm font-medium text-navy/80">Address line</label>
-          <input required className="input-field" value={address.line1} onChange={(e) => setAddress({ ...address, line1: e.target.value })} />
+          <input
+            required
+            className="input-field"
+            value={address.line1}
+            onChange={(e) => setAddress({ ...address, line1: e.target.value })}
+          />
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="mb-1 block text-sm font-medium text-navy/80">City</label>
-            <input required className="input-field" value={address.city} onChange={(e) => setAddress({ ...address, city: e.target.value })} />
+            <input
+              required
+              className="input-field"
+              value={address.city}
+              onChange={(e) => setAddress({ ...address, city: e.target.value })}
+            />
           </div>
           <div>
             <label className="mb-1 block text-sm font-medium text-navy/80">State</label>
-            <input required className="input-field" value={address.state} onChange={(e) => setAddress({ ...address, state: e.target.value })} />
+            <input
+              required
+              className="input-field"
+              value={address.state}
+              onChange={(e) => setAddress({ ...address, state: e.target.value })}
+            />
           </div>
         </div>
         <div>
           <label className="mb-1 block text-sm font-medium text-navy/80">Pincode</label>
-          <input required className="input-field" value={address.pincode} onChange={(e) => setAddress({ ...address, pincode: e.target.value })} />
+          <input
+            required
+            className="input-field"
+            value={address.pincode}
+            onChange={(e) => setAddress({ ...address, pincode: e.target.value })}
+          />
         </div>
         <button type="submit" disabled={placing} className="btn-primary w-full">
           {placing ? "Placing order..." : `Place order · ₹${total}`}

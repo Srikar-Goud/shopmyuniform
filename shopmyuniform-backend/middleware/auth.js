@@ -1,27 +1,30 @@
 import jwt from "jsonwebtoken";
-import User from "../models/User.js";
+import Session from "../models/Session.js";
 
-// Verifies the JWT and attaches the authenticated user to req.user.
-// CRITICAL: every downstream handler (including the AI agent's tools) must
-// take the user id from req.user.id, never from the request body/query,
-// so a user can never fetch another user's data.
-export const protect = async (req, res, next) => {
+export async function protect(req, res, next) {
+  let claims;
   try {
-    const authHeader = req.headers.authorization || "";
-    if (!authHeader.startsWith("Bearer ")) {
-      return res.status(401).json({ message: "Not authorized, no token provided" });
-    }
-    const token = authHeader.split(" ")[1];
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-    const user = await User.findById(decoded.id);
-    if (!user) {
-      return res.status(401).json({ message: "Not authorized, user no longer exists" });
-    }
-
-    req.user = { id: user._id.toString(), email: user.email, role: user.role };
-    next();
-  } catch (err) {
-    return res.status(401).json({ message: "Not authorized, invalid or expired token" });
+    const bearer = req.headers.authorization?.match(/^Bearer (\S+)$/);
+    claims = jwt.verify(bearer?.[1], process.env.JWT_SECRET, { algorithms: ["HS256"] });
+  } catch {
+    return res.status(401).json({ message: "Invalid or expired session" });
   }
-};
+  const session =
+    claims.sid &&
+    (await Session.exists({
+      _id: claims.sid,
+      user: claims.id,
+      expiresAt: { $gt: new Date() },
+    }));
+  if (!session) return res.status(401).json({ message: "Session expired" });
+  req.user = { id: claims.id };
+  next();
+}
+
+// Account IDs are provisioned by operators, independently of editable profile roles.
+export function requireAdmin(req, res, next) {
+  const admins = (process.env.ADMIN_USER_IDS || "").split(",").map((id) => id.trim());
+  if (!admins.includes(req.user.id))
+    return res.status(403).json({ message: "Administrator access required" });
+  next();
+}

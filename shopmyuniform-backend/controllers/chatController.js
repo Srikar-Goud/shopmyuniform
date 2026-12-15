@@ -6,7 +6,7 @@ const MAX_HISTORY_MESSAGES = 20; // keep the last N messages as context for the 
 // GET /api/chat/history
 export const getHistory = async (req, res, next) => {
   try {
-    const convo = await Conversation.findOne({ user: req.user.id });
+    const convo = await Conversation.findOne({ user: req.user.id }).slice("messages", -100).lean();
     res.json({ messages: convo ? convo.messages : [] });
   } catch (err) {
     next(err);
@@ -17,23 +17,25 @@ export const getHistory = async (req, res, next) => {
 export const sendMessage = async (req, res, next) => {
   try {
     const { message } = req.body;
-    if (!message || !message.trim()) {
-      return res.status(400).json({ message: "Message text is required" });
+    if (typeof message !== "string" || !message.trim() || message.length > 2000) {
+      return res.status(400).json({ message: "Enter a message up to 2000 characters" });
     }
 
-    let convo = await Conversation.findOne({ user: req.user.id });
-    if (!convo) convo = await Conversation.create({ user: req.user.id, messages: [] });
-
-    const history = convo.messages.slice(-MAX_HISTORY_MESSAGES).map((m) => ({
-      role: m.role,
-      content: m.content,
-    }));
-
+    const filter = { user: req.user.id };
+    const convo = await Conversation.findOne(filter).slice("messages", -MAX_HISTORY_MESSAGES).lean();
+    const history = (convo?.messages || []).map(({ role, content }) => ({ role, content }));
     const reply = await runAgent({ history, message, userId: req.user.id });
-
-    convo.messages.push({ role: "user", content: message });
-    convo.messages.push({ role: "assistant", content: reply });
-    await convo.save();
+    const pair = [
+      { role: "user", content: message },
+      { role: "assistant", content: reply },
+    ];
+    await Conversation.updateOne(
+      filter,
+      {
+        $push: { messages: { $each: pair, $slice: -100 } },
+      },
+      { upsert: true },
+    );
 
     res.json({ reply });
   } catch (err) {

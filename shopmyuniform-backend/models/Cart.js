@@ -7,7 +7,7 @@ const cartItemSchema = new mongoose.Schema(
     quantity: { type: Number, required: true, min: 1, default: 1 },
     priceAtAdd: { type: Number, required: true },
   },
-  { _id: true }
+  { _id: true },
 );
 
 const cartSchema = new mongoose.Schema(
@@ -15,7 +15,7 @@ const cartSchema = new mongoose.Schema(
     user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, unique: true },
     items: [cartItemSchema],
   },
-  { timestamps: true }
+  { timestamps: true, optimisticConcurrency: true },
 );
 
 export default mongoose.model("Cart", cartSchema);

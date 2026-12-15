@@ -7,7 +7,7 @@ const sizeSchema = new mongoose.Schema(
     heightCm: { type: Number },
     stock: { type: Number, default: 0 },
   },
-  { _id: false }
+  { _id: false },
 );
 
 const productSchema = new mongoose.Schema(
@@ -17,7 +17,18 @@ const productSchema = new mongoose.Schema(
     school: { type: mongoose.Schema.Types.ObjectId, ref: "School", required: true },
     category: {
       type: String,
-      enum: ["Shirt", "Trousers", "Skirt", "Pinafore", "Tie", "Sweater", "Blazer", "Shoes", "PE Kit", "Accessory"],
+      enum: [
+        "Shirt",
+        "Trousers",
+        "Skirt",
+        "Pinafore",
+        "Tie",
+        "Sweater",
+        "Blazer",
+        "Shoes",
+        "PE Kit",
+        "Accessory",
+      ],
       required: true,
     },
     gender: { type: String, enum: ["boy", "girl", "unisex"], default: "unisex" },
@@ -27,9 +38,11 @@ const productSchema = new mongoose.Schema(
     sizeGuideNotes: { type: String, default: "" },
     isActive: { type: Boolean, default: true },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 productSchema.index({ name: "text", description: "text", category: "text" });
 
+productSchema.index({ isActive: 1, school: 1, createdAt: -1, _id: -1 });
+productSchema.index({ isActive: 1, createdAt: -1, _id: -1 });
 export default mongoose.model("Product", productSchema);
