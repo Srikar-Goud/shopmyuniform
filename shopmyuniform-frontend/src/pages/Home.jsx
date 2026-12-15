@@ -1,3 +1,5 @@
+import { Campaign, Rail, Books, SchoolFinder } from "../components/Editorial";
+import { accessories } from "../components/ProductImage";
 import { useEffect, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 
@@ -43,7 +45,6 @@ export default function Home() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const [expanded, setExpanded] = useState(false);
   const [failed, setFailed] = useState(false);
   const [schoolError, setSchoolError] = useState(false);
   const [pages, setPages] = useState(1);
@@ -164,9 +165,7 @@ export default function Home() {
 
     setShowSuggestions(false);
 
-    setTimeout(() => {
-      document.getElementById("products")?.scrollIntoView();
-    }, 100);
+    document.getElementById("products")?.scrollIntoView();
   };
 
   // --------------------------------------------------
@@ -195,9 +194,7 @@ export default function Home() {
       q: "",
     }));
 
-    setTimeout(() => {
-      document.getElementById("products")?.scrollIntoView();
-    }, 100);
+    document.getElementById("products")?.scrollIntoView();
   };
 
   // --------------------------------------------------
@@ -213,9 +210,7 @@ export default function Home() {
       q: "",
     }));
 
-    setTimeout(() => {
-      document.getElementById("products")?.scrollIntoView();
-    }, 100);
+    document.getElementById("products")?.scrollIntoView();
   };
 
   // --------------------------------------------------
@@ -234,129 +229,23 @@ export default function Home() {
 
   return (
     <div className="store">
-      <section className="morning">
-        <img
-          fetchPriority="high"
-          src="/school-morning.webp"
-          alt="Two students in white shirts and green ties walking to school"
-        />
-        <div className="store-width">
-          <div className="intro">
-            <div className="eyebrow">
-              <svg
-                width="25"
-                viewBox="0 0 32 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinejoin="round"
-              >
-                <path d="M1 8 16 2l15 6-15 6ZM7 11v7q9 6 18 0v-7M30 9v10" />
-              </svg>
-              Back to school
-            </div>
-            <h1>
-              School uniforms,
-              <br />
-              <em>
-                made simple.
-                <svg viewBox="0 0 380 23" fill="none" aria-hidden="true">
-                  <path
-                    d="M4 18 Q164 -6 374 13 Q245 6 122 19"
-                    stroke="#f5b632"
-                    strokeWidth="6"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </em>
-            </h1>
-            <p>Find your school’s uniforms, shoes and accessories, all in one place.</p>
-            <div className="hero-links">
-              <a href="#schools">
-                <IconSchool className="w-5" />
-                Find my school
-              </a>
-              <a href="#products" onClick={() => chooseSchool("")}>
-                Shop all <span aria-hidden="true">→</span>
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="store-width collections" id="categories">
-        <div className="collection-heading">
-          <h2>Shop by category</h2>
-          <button onClick={() => setExpanded(!expanded)} aria-expanded={expanded}>
-            {expanded ? "Show less" : "View all"} <span aria-hidden="true">{expanded ? "↑" : "→"}</span>
-          </button>
-        </div>
-        <div className="category-list">
-          {CATEGORIES.slice(0, expanded ? 10 : 5).map(({ name, value }, i) => (
-            <button
-              key={value}
-              onClick={() => chooseCategory(value)}
-              style={{ animationDelay: (i % 5) * 55 + "ms" }}
-            >
-              <span style={{ backgroundPosition: (i % 5) * 25 + "% " + (i < 5 ? 0 : 100) + "%" }} />
-              {name}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section id="schools" className="bg-navy py-16">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <Reveal>
-            <div className="mb-8">
-              <p className="section-label">School collection</p>
-
-              <h2 className="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">
-                Find uniforms for your school
-              </h2>
-
-              <p className="mt-2 max-w-xl text-sm text-white/60">
-                Select your school and we'll show you the uniforms available for it.
-              </p>
-            </div>
-          </Reveal>
-
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            {(schoolError || !schools?.length) && (
-              <p className="text-white">
-                {schoolError
-                  ? "Schools are unavailable. Please reload to retry."
-                  : schools
-                    ? "No schools listed yet."
-                    : "Loading schools…"}
-              </p>
-            )}
-            {schools?.map((school, i) => (
-              <Reveal key={school._id} delay={i * 60}>
-                <button onClick={() => chooseSchool(school._id)} className="school-card group w-full">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-mustard/15 text-mustard transition group-hover:scale-110">
-                    <IconSchool className="h-6 w-6" />
-                  </div>
-
-                  <h3 className="mt-4 text-left font-semibold text-white">{school.name}</h3>
-
-                  <p className="mt-1 text-left text-xs text-white/50">{school.address}</p>
-
-                  <p className="mt-4 text-left text-xs font-semibold text-mustard">View uniforms →</p>
-                </button>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ==================================================
-          PRODUCTS
-      ================================================== */}
-      <section id="products" className="mx-auto max-w-7xl px-5 py-16 sm:px-8">
+      <Campaign chooseCategory={chooseCategory} />
+      <Rail select={chooseCategory} />
+      <SchoolFinder schools={schools} error={schoolError} chooseSchool={chooseSchool} />
+      <Rail
+        extras
+        select={(value) => {
+          const term = accessories.find(([, i]) => i === value)[2];
+          setSearchInput(term);
+          setFilters({ school: "", category: "Accessory", q: '"' + term + '"' });
+          document.getElementById("products").scrollIntoView();
+        }}
+      />
+      <Books />
+      <section id="products" className="store-width py-16">
         <section id="search" className="relative z-20 mb-8">
           <Reveal>
-            <div className="mx-auto max-w-6xl rounded-lg bg-white p-4 shadow-lg">
+            <div className="rounded-lg bg-white p-4 border border-navy/10">
               <div className="grid gap-3 md:grid-cols-[1fr_240px_200px]">
                 {/* SEARCH INPUT */}
                 <div className="relative">
@@ -510,6 +399,7 @@ export default function Home() {
                 {/* SCHOOL FILTER */}
                 <select
                   className="input-field"
+                  aria-label="Filter by school"
                   value={filters.school}
                   onChange={(e) =>
                     setFilters({
@@ -530,6 +420,7 @@ export default function Home() {
                 {/* CATEGORY FILTER */}
                 <select
                   className="input-field"
+                  aria-label="Filter by category"
                   value={filters.category}
                   onChange={(e) =>
                     setFilters({
@@ -558,7 +449,7 @@ export default function Home() {
 
               <h2 className="section-title">
                 {filters.q
-                  ? `Search results for "${filters.q}"`
+                  ? `Search results for “${filters.q.replace(/^"|"$/g, "")}”`
                   : filters.category
                     ? `${filters.category} collection`
                     : "Popular uniforms"}

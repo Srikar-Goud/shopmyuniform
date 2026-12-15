@@ -1,4 +1,5 @@
-import { Routes, Route } from "react-router-dom";
+import { useLayoutEffect } from "react";
+import { Routes, Route, useLocation, useNavigationType } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
 import ChatWidget from "./components/ChatWidget";
@@ -15,36 +16,25 @@ import Checkout from "./pages/Checkout";
 import Orders from "./pages/Orders";
 import OrderDetail from "./pages/OrderDetail";
 
-
 export default function App() {
+  const { pathname } = useLocation();
+  const direction = useNavigationType();
+  useLayoutEffect(() => {
+    if (!window.location.hash) window.scrollTo({ top: 0, behavior: "instant" });
+  }, [pathname]);
   return (
     <div className="min-h-screen bg-cream">
-
       <Navbar />
 
-      <main>
-
+      <main key={pathname} className={direction === "POP" ? "page back" : "page"}>
         <Routes>
+          <Route path="/" element={<Home />} />
 
-          <Route
-            path="/"
-            element={<Home />}
-          />
+          <Route path="/login" element={<Login />} />
 
-          <Route
-            path="/login"
-            element={<Login />}
-          />
+          <Route path="/register" element={<Register />} />
 
-          <Route
-            path="/register"
-            element={<Register />}
-          />
-
-          <Route
-            path="/products/:id"
-            element={<ProductDetail />}
-          />
+          <Route path="/products/:id" element={<ProductDetail />} />
 
           <Route
             path="/profile"
@@ -90,15 +80,12 @@ export default function App() {
               </ProtectedRoute>
             }
           />
-
         </Routes>
-
       </main>
 
       <Footer />
 
       <ChatWidget />
-
     </div>
   );
 }

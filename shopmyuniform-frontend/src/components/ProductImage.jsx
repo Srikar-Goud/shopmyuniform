@@ -14,6 +14,28 @@ const categories = [
   "Accessory",
 ];
 
+export const accessories = [
+  ["Backpacks", 6, "backpack"],
+  ["Belts", 0, "belt"],
+  ["Socks · 3 pairs", 1, "pack of 3"],
+  ["Hair ribbons", 2, "ribbon"],
+  ["Caps", 3, "cap"],
+  ["ID holders", 4, "holder"],
+  ["Handkerchiefs", 5, "handkerchief"],
+  ["Lunch bags", 7, "lunch bag"],
+  ["Water bottles", 8, "water bottle"],
+  ["Socks · 6 pairs", 11, "pack of 6"],
+];
+export function AccessoryArt({ index }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="piece"
+      style={{ backgroundPosition: ((index % 4) * 100) / 3 + "% " + Math.floor(index / 4) * 50 + "%" }}
+    />
+  );
+}
+
 export default function ProductImage({ product }) {
   const [failed, setFailed] = useState(false);
   const url = product.images?.[0];
@@ -29,7 +51,11 @@ export default function ProductImage({ product }) {
     );
   }
   const i = categories.indexOf(product.category);
-  if (i < 0 || product.category === "Accessory") return <IconShirt className="w-14" />;
+  if (product.category === "Accessory") {
+    const match = accessories.find(([, , term]) => product.name.toLowerCase().includes(term));
+    if (match) return <AccessoryArt index={match[1]} />;
+  }
+  if (i < 0) return <IconShirt className="w-14" />;
   return (
     <span
       role="img"

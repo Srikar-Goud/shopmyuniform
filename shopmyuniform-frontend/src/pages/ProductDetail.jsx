@@ -88,7 +88,7 @@ export default function ProductDetail() {
             </div>
             <button
               onClick={handleAdd}
-              disabled={!selectedSize || selectedSize.stock < 1}
+              disabled={status === "adding" || !selectedSize || selectedSize.stock < 1}
               className="btn-primary flex-1"
             >
               {status === "adding" ? "Adding..." : status === "added" ? "Added to cart ✓" : "Add to cart"}

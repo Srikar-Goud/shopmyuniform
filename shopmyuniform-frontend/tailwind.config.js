@@ -5,13 +5,14 @@ export default {
     extend: {
       colors: {
         navy: {
-          DEFAULT: "#124937", // brand blue - nav bar, headings, primary buttons
-          light: "#21694e", // hover state
-          dark: "#132f27", // near-black, used for body text
+          DEFAULT: "rgb(var(--brand) / <alpha-value>)",
+          light: "rgb(var(--hover) / <alpha-value>)",
+          dark: "rgb(var(--ink) / <alpha-value>)",
         },
-        maroon: "#12664A", // accent orange - sale tags, category labels
-        cream: "#FAFAF7", // light neutral page background
-        mustard: "#F4B632", // accent orange/gold - highlights, badges
+        white: "rgb(var(--surface) / <alpha-value>)",
+        maroon: "rgb(var(--brand) / <alpha-value>)",
+        cream: "rgb(var(--paper) / <alpha-value>)",
+        mustard: "#D6AB65",
       },
       fontFamily: {
         display: ["DM Sans Variable", "sans-serif"],
