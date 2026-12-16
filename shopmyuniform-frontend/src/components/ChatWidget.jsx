@@ -12,18 +12,21 @@ export default function ChatWidget() {
 
   useEffect(() => {
     if (open && user) {
-      api.get("/chat/history").then(({ data }) => {
-        if (data.messages.length === 0) {
-          setMessages([
-            {
-              role: "assistant",
-              content: `Hi ${user.name.split(" ")[0]}! I'm the ShopMyUniform support agent. Ask me about products, sizes, delivery, orders, or returns.`,
-            },
-          ]);
-        } else {
-          setMessages(data.messages);
-        }
-      });
+      api
+        .get("/chat/history")
+        .then(({ data }) => {
+          if (data.messages.length === 0) {
+            setMessages([
+              {
+                role: "assistant",
+                content: `Hi ${user.name.split(" ")[0]}! I'm the ShopMyUniform support agent. Ask me about products, sizes, delivery, orders, or returns.`,
+              },
+            ]);
+          } else {
+            setMessages(data.messages);
+          }
+        })
+        .catch(() => setMessages([{ role: "assistant", content: "History unavailable." }]));
     }
   }, [open, user]);
 
@@ -99,6 +102,21 @@ export default function ChatWidget() {
               <p className="text-sm font-semibold">ShopMyUniform Support</p>
               <p className="text-[11px] text-cream/70">Ask about orders, sizing, delivery & returns</p>
             </div>
+            <button
+              disabled={sending}
+              onClick={async () => {
+                if (confirm("Clear conversation history?")) {
+                  try {
+                    await api.delete("/chat/history");
+                    setMessages([]);
+                  } catch {
+                    alert("Unable to clear history");
+                  }
+                }
+              }}
+            >
+              Clear
+            </button>
           </div>
 
           <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">

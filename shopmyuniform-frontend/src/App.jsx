@@ -4,6 +4,7 @@ import { Routes, Route, useLocation, useNavigationType } from "react-router-dom"
 import Navbar from "./components/Navbar";
 import ChatWidget from "./components/ChatWidget";
 import ProtectedRoute from "./components/ProtectedRoute";
+import { Help, Saved } from "./pages/Help";
 import Footer from "./components/Footer";
 
 import Home from "./pages/Home";
@@ -29,6 +30,16 @@ export default function App() {
 
       <main key={pathname} className={direction === "POP" ? "page back" : "page"}>
         <Routes>
+          <Route path="/help/:topic" element={<Help />} />
+          <Route path="/saved" element={<Saved />} />
+          <Route
+            path="*"
+            element={
+              <div className="p-12">
+                Page unavailable. <a href="/">Return to store</a>
+              </div>
+            }
+          />
           <Route path="/" element={<Home />} />
 
           <Route path="/recover" element={<Recover />} />

@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useRef, useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import { IconSearch, IconUser, IconClose } from "./Icons";
@@ -21,24 +21,49 @@ export default function Navbar() {
       /* storage unavailable */
     }
   }
+  const trigger = useRef(null),
+    menu = useRef(null);
+  useEffect(() => {
+    if (open) menu.current.querySelector("a")?.focus();
+  }, [open]);
+  function handleKeys(e) {
+    if (!open) return;
+    if (e.key === "Escape") {
+      setOpen(false);
+      trigger.current.focus();
+    }
+    if (e.key === "Tab") {
+      const targets = [trigger.current, ...menu.current.querySelectorAll("a,button")];
+      const next = (targets.indexOf(e.target) + (e.shiftKey ? -1 : 1) + targets.length) % targets.length;
+      e.preventDefault();
+      targets[next].focus();
+    }
+  }
   const links = [
-    ["/", "Home"],
+    ["/saved", "Saved"],
     ["/#categories", "Uniforms"],
     ["/#accessories", "Accessories"],
     ["/#books", "Books"],
     ["/#schools", "Schools"],
+    ...(user?.admin ? [["/admin", "Admin"]] : []),
     ...(user ? [["/orders", "My orders"]] : []),
   ];
   return (
     <header
       className="store-header"
-      onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
+      onKeyDown={handleKeys}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
       }}
     >
       <div className="store-width">
-        <button className="menu-toggle" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <button
+          ref={trigger}
+          className="menu-toggle"
+          aria-label="Menu"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
           {open ? (
             <IconClose />
           ) : (
@@ -55,7 +80,7 @@ export default function Navbar() {
           </svg>
           ShopMyUniform
         </Link>
-        <nav className={open ? "expanded" : ""} onClick={() => setOpen(false)}>
+        <nav ref={menu} className={open ? "expanded" : ""} onClick={() => setOpen(false)}>
           {links.map(([url, name]) => (
             <Link key={url} to={url} aria-current={pathname + hash === url ? "page" : undefined}>
               {name}
@@ -103,7 +128,7 @@ export default function Navbar() {
           <Link to={user ? "/profile" : "/login"} aria-label={user ? "My account" : "Sign in"}>
             <IconUser />
           </Link>
-          <Link to="/cart" aria-label={`Cart, ${itemCount} items`}>
+          <Link id="cart-target" to="/cart" aria-label={`Cart, ${itemCount} items`}>
             <svg
               viewBox="0 0 24 24"
               fill="none"

@@ -1,22 +1,48 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import Reveal from "./Reveal";
+const groups = {
+  Shop: {
+    "Find my school": "/#schools",
+    Uniforms: "/#categories",
+    Accessories: "/#accessories",
+    Books: "/#books",
+    Saved: "/saved",
+  },
+  Help: {
+    "Size guide": "sizes",
+    "Track orders": "/orders",
+    Shipping: "shipping",
+    Returns: "returns",
+    FAQ: "faq",
+  },
+  Company: { About: "about", Contact: "contact", "Bulk orders": "bulk" },
+  Policies: { Privacy: "privacy", Terms: "terms", Refunds: "refund" },
+};
 export default function Footer() {
   const { user } = useAuth();
   return (
     <footer>
       <div className="store-width">
-        <div>
-          <Link className="wordmark" to="/">
+        <div className="foot-grid">
+          {Object.entries(groups).map(([title, links]) => (
+            <section key={title}>
+              <h2>{title}</h2>
+              {Object.entries(links).map(([label, to]) => (
+                <Link key={to} to={to.startsWith("/") ? to : "/help/" + to}>
+                  {label}
+                </Link>
+              ))}
+            </section>
+          ))}
+        </div>
+        <Reveal>
+          <Link to="/" className="signature">
             ShopMyUniform
           </Link>
-          <small>© {new Date().getFullYear()} · Hyderabad, India</small>
-        </div>
-        <div className="foot-links">
-          <Link to="/#schools">Find my school</Link>
-          <Link to="/#categories">Uniforms</Link>
-          <Link to="/#accessories">Accessories</Link>
-          <Link to="/#books">Books</Link>
-          <Link to="/orders">Track orders</Link>
+        </Reveal>
+        <div className="flex gap-6 flex-wrap items-center">
+          <small>© {new Date().getFullYear()} ShopMyUniform</small>
           {user ? (
             <button onClick={() => document.querySelector("[data-chat-widget]")?.click()}>Ask support</button>
           ) : (
