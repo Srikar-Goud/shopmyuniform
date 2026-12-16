@@ -13,7 +13,6 @@ export default function OrderDetail() {
 
   useEffect(() => {
     load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   if (!order) return <p className="py-16 text-center text-navy/50">Loading...</p>;

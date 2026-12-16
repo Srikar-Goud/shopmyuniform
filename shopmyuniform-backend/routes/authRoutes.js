@@ -5,10 +5,19 @@ import express from "express";
 import { register, login, getMe, updateProfile } from "../controllers/authController.js";
 import { protect } from "../middleware/auth.js";
 
+import { requestLink, redeem } from "../controllers/recovery.js";
 const router = express.Router();
 
+router.post("/request-link", throttle("links", 5, 900000), requestLink);
+router.post("/redeem", throttle("redeem", 10, 900000), redeem);
 router.post("/register", throttle("register", 10, 900000), body(registration), register);
-router.post("/login", throttle("login", 20, 900000), body(credentials), login);
+router.post(
+  "/login",
+  throttle("login", 20, 900000),
+  body(credentials),
+  throttle("account", 10, 900000, false, (req) => req.body.email.toLowerCase()),
+  login,
+);
 router.post("/refresh", throttle("refresh", 120), rotate);
 router.post("/logout", logout);
 router.get("/me", protect, getMe);

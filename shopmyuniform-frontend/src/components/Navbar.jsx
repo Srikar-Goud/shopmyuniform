@@ -17,7 +17,9 @@ export default function Navbar() {
     setDark(!dark);
     try {
       localStorage.setItem("smu_theme", theme);
-    } catch {}
+    } catch {
+      /* storage unavailable */
+    }
   }
   const links = [
     ["/", "Home"],

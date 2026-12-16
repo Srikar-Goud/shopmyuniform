@@ -14,10 +14,11 @@ if (redis) {
   await redis.connect();
 }
 
-export function throttle(group, limit, windowMs = 60000, perUser = false) {
+export function throttle(group, limit, windowMs = 60000, perUser = false, keyGenerator) {
   return rateLimit({
     limit,
     windowMs,
+    ...(keyGenerator && { keyGenerator }),
     standardHeaders: true,
     legacyHeaders: false,
     ...(perUser && { keyGenerator: (req) => req.user.id }),

@@ -2,9 +2,11 @@ import Cart from "../models/Cart.js";
 import Product from "../models/Product.js";
 
 const getOrCreateCart = async (userId) => {
-  let cart = await Cart.findOne({ user: userId });
-  if (!cart) cart = await Cart.create({ user: userId, items: [] });
-  return cart;
+  return Cart.findOneAndUpdate(
+    { user: userId },
+    { $setOnInsert: { items: [] } },
+    { upsert: true, returnDocument: "after" },
+  );
 };
 
 export const getCart = async (req, res, next) => {

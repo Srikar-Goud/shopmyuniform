@@ -7,6 +7,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import Footer from "./components/Footer";
 
 import Home from "./pages/Home";
+import Recover from "./pages/Recover";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ProfileSetup from "./pages/ProfileSetup";
@@ -30,6 +31,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
 
+          <Route path="/recover" element={<Recover />} />
           <Route path="/login" element={<Login />} />
 
           <Route path="/register" element={<Register />} />

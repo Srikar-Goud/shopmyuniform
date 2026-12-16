@@ -9,6 +9,7 @@ export default function ProtectedRoute({ children }) {
   }
 
   if (!user) {
+    sessionStorage.setItem("returnPath", location.pathname);
     return <Navigate to="/login" replace />;
   }
 

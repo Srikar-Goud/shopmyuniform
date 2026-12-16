@@ -108,8 +108,7 @@ const run = async () => {
 
   // Placeholder images.
   // These can be replaced later with real uniform photography.
-  const image = (name) =>
-    `https://placehold.co/600x600/png?text=${encodeURIComponent(name)}`;
+  const image = (name) => `https://placehold.co/600x600/png?text=${encodeURIComponent(name)}`;
 
   // -------------------------------------------------------------------------
   // PRODUCT TEMPLATES
@@ -294,8 +293,6 @@ const run = async () => {
 
   const products = [];
 
-  let productNumber = 1;
-
   for (const categoryData of categories) {
     for (let i = 0; i < categoryData.products.length; i++) {
       const [productName, price, gender] = categoryData.products[i];
@@ -318,13 +315,9 @@ const run = async () => {
 
         price,
 
-        images: [
-          image(fullName),
-        ],
+        images: [image(fullName)],
 
-        sizes: categoryData.sizes
-          ? sizeSet(5 + (i % 6))
-          : oneSize(25 + i * 2),
+        sizes: categoryData.sizes ? sizeSet(5 + (i % 6)) : oneSize(25 + i * 2),
 
         sizeGuideNotes: categoryData.sizes
           ? "True to size. Choose one size up if your child prefers a slightly looser fit."
@@ -334,8 +327,6 @@ const run = async () => {
       };
 
       products.push(product);
-
-      productNumber++;
     }
   }
 

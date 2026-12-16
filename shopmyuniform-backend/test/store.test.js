@@ -198,3 +198,13 @@ test("cart races preserve a single line and cursor pages do not overlap", async 
   assert.notEqual(first.products[0]._id, second.products[0]._id);
   assert.equal((await call("/products?cursor=invalid")).status, 400);
 });
+
+test("contact validation and invalid recovery tokens", async () => {
+  const a = await call("/auth/login", null, { email: "a@example.com", password: "test-password" });
+  assert.equal((await call("/auth/me", a.token, { phone: "123" }, {}, "PUT")).status, 400);
+  assert.equal(
+    (await call("/orders/checkout", a.token, { shippingAddress: { ...address, pincode: "abc" } })).status,
+    400,
+  );
+  assert.equal((await call("/auth/redeem", null, { purpose: "verify", token: "a".repeat(64) })).status, 400);
+});

@@ -23,6 +23,7 @@ const orderSchema = new mongoose.Schema(
       city: String,
       state: String,
       pincode: String,
+      phone: String,
     },
     status: {
       type: String,

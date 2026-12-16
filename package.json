@@ -1,5 +1,15 @@
 {
   "dependencies": {
     "@google/genai": "^2.19.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react": "^7.37.5",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3"
+  },
+  "scripts": {
+    "lint": "eslint shopmyuniform-backend shopmyuniform-frontend/src"
   }
 }

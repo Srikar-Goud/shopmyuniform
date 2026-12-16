@@ -18,7 +18,15 @@ export default function AccountForm({ registering = false }) {
     try {
       if (registering) await register({ name, email, password, role });
       else await login(email, password);
-      navigate(registering ? "/profile?setup=1" : "/");
+      navigate(
+        registering
+          ? "/profile?setup=1"
+          : sessionStorage
+              .getItem("returnPath")
+              ?.match(/^\/(?:products\/[a-f0-9]{24}|profile|checkout|cart|orders(?:\/[\w-]+)?)$/i)?.[0] ||
+              "/",
+      );
+      if (!registering) sessionStorage.removeItem("returnPath");
     } catch (err) {
       setError(err.response?.data?.message || "Please check your details and try again.");
     } finally {
@@ -76,9 +84,9 @@ export default function AccountForm({ registering = false }) {
                 type={show ? "text" : "password"}
                 name="password"
                 required
-                minLength={registering ? 6 : undefined}
+                minLength={registering ? 10 : undefined}
                 autoComplete={registering ? "new-password" : "current-password"}
-                placeholder={registering ? "At least 6 characters" : "Enter your password"}
+                placeholder={registering ? "At least 10 characters" : "Enter your password"}
               />
             </label>
             <button
@@ -98,6 +106,7 @@ export default function AccountForm({ registering = false }) {
             {loading ? "Please wait…" : registering ? "Create account" : "Sign in"}
             <Arrow />
           </button>
+          {!registering && <Link to="/recover">Forgot password?</Link>}
           <div className="swap">
             {registering ? "Already have an account?" : "New here?"}{" "}
             <Link to={registering ? "/login" : "/register"}>

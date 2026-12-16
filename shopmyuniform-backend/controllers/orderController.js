@@ -156,7 +156,7 @@ export const requestReturn = async (req, res, next) => {
   try {
     const { reason } = req.body;
     if (typeof req.params.id !== "string" || !mongoose.isObjectIdOrHexString(req.params.id))
-      return res.sendStatus(400);
+      return res.status(400).json({ message: "Invalid order" });
     const order = await Order.findOne({ _id: req.params.id, user: req.user.id });
     if (!order) return res.status(404).json({ message: "Order not found" });
 

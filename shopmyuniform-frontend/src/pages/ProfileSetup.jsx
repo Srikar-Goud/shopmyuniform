@@ -9,6 +9,7 @@ export default function ProfileSetup() {
   const isSetup = searchParams.get("setup") === "1";
 
   const [schools, setSchools] = useState([]);
+  const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({
@@ -29,18 +30,24 @@ export default function ProfileSetup() {
   });
 
   useEffect(() => {
-    api.get("/schools").then(({ data }) => setSchools(data.schools));
+    api
+      .get("/schools")
+      .then(({ data }) => setSchools(data.schools))
+      .catch(() => setError("Unable to load schools"));
   }, []);
 
   const selectedSchool = schools.find((s) => s._id === form.school);
 
   const submit = async (e) => {
     e.preventDefault();
+    setError("");
     setSaving(true);
     try {
       await updateProfile(form);
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
+    } catch (e) {
+      setError(e.response?.data?.message || "Unable to save profile");
     } finally {
       setSaving(false);
     }
@@ -48,6 +55,12 @@ export default function ProfileSetup() {
 
   return (
     <div className="mx-auto max-w-2xl px-5 py-12">
+      {error && <p role="alert">{error}</p>}
+      {!user?.verified && (
+        <a href="/recover?purpose=verify" className="underline">
+          Verify email
+        </a>
+      )}
       <h1 className="font-display text-3xl font-semibold text-navy">
         {isSetup ? "Set up your profile" : "Your profile"}
       </h1>
@@ -63,11 +76,19 @@ export default function ProfileSetup() {
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-sm font-medium text-navy/80">Your name</label>
-              <input className="input-field" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+              <input
+                className="input-field"
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+              />
             </div>
             <div>
               <label className="mb-1 block text-sm font-medium text-navy/80">Phone</label>
-              <input className="input-field" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+              <input
+                className="input-field"
+                value={form.phone}
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              />
             </div>
           </div>
         </section>
@@ -95,7 +116,9 @@ export default function ProfileSetup() {
               <select
                 className="input-field"
                 value={form.studentDetails.grade}
-                onChange={(e) => setForm({ ...form, studentDetails: { ...form.studentDetails, grade: e.target.value } })}
+                onChange={(e) =>
+                  setForm({ ...form, studentDetails: { ...form.studentDetails, grade: e.target.value } })
+                }
               >
                 <option value="">Select grade</option>
                 {(selectedSchool?.classes || []).map((c) => (
@@ -110,7 +133,12 @@ export default function ProfileSetup() {
               <input
                 className="input-field"
                 value={form.studentDetails.studentName}
-                onChange={(e) => setForm({ ...form, studentDetails: { ...form.studentDetails, studentName: e.target.value } })}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    studentDetails: { ...form.studentDetails, studentName: e.target.value },
+                  })
+                }
               />
             </div>
             <div>
@@ -118,7 +146,9 @@ export default function ProfileSetup() {
               <input
                 className="input-field"
                 value={form.studentDetails.section}
-                onChange={(e) => setForm({ ...form, studentDetails: { ...form.studentDetails, section: e.target.value } })}
+                onChange={(e) =>
+                  setForm({ ...form, studentDetails: { ...form.studentDetails, section: e.target.value } })
+                }
               />
             </div>
           </div>

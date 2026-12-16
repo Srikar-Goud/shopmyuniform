@@ -1,28 +1,28 @@
 import { startSession } from "../services/sessions.js";
 import User from "../models/User.js";
-import Cart from "../models/Cart.js";
 
 export const register = async (req, res, next) => {
   try {
     const { name, email, password, role } = req.body;
     if (
       ![name, email, password].every((v) => typeof v === "string" && v.trim()) ||
-      password.length < 6 ||
+      password.trim().length < 10 ||
       Buffer.byteLength(password) > 72 ||
       !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)
     ) {
       return res
         .status(400)
-        .json({ message: "Enter a name, valid email and password of at least 6 characters (max 72 bytes)" });
+        .json({ message: "Enter a name, valid email and password of at least 10 characters (max 72 bytes)" });
     }
 
     const existing = await User.findOne({ email: email.toLowerCase() });
     if (existing) {
-      return res.status(409).json({ message: "An account with this email already exists" });
+      return res
+        .status(409)
+        .json({ message: "Unable to register. Try signing in or resetting your password." });
     }
 
     const user = await User.create({ name, email, password, role });
-    await Cart.create({ user: user._id, items: [] });
 
     await startSession(user, res, 201);
   } catch (err) {
