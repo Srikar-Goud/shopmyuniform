@@ -60,3 +60,28 @@ histogram_quantile(0.95, sum by (le, route) (rate(shop_request_seconds_bucket[5m
 ```
 
 Before launch, profile mixed browsing and checkout traffic with production-sized data, test multi-instance failover, verify the hosted cookie and proxy configuration, and run sustained tests for login, cart, order history and AI workloads. Gemini gateway tests use a fake model. Verify live model availability, grounding, privacy terms and spend limits before enabling customer chat. Configure dashboards and alerts, replace the example contact and sample product illustrations, and review retention rules for existing customer data. The deployment workflow and live services were not exercised in this workspace.
+
+## Storefront release
+
+Use Node 24. Install with npm ci in the root and in each application directory. Run npm run lint from the root. Copy each application's .env.example to a local .env and fill in only the required values. Never commit credentials. Use a replica set or sharded cluster for MONGO_URI and a different disposable replica set database for TEST_MONGO_URI. The test runner creates and removes its own temporary database. The seed script replaces school and product data. Use it only in a disposable development database.
+
+Run npm start from shopmyuniform-backend and npm run dev from shopmyuniform-frontend. The defaults are localhost ports 5000 and 5173. Use npm test in the backend and npm run build in the frontend. Run npm audit in each application. The client build makes public read requests to VITE_API_URL to generate product pages, category pages and sitemap.xml. If the API is unavailable, inspect the build warning and rebuild after recovery. Rebuild after catalog edits for crawler snapshots. The running app always fetches current product data.
+
+### Release configuration
+
+- Set JWT_SECRET to a fresh, cryptographically random value of at least 32 characters, CLIENT_URL to the exact allowed origins separated by commas, NODE_ENV to production and VITE_API_URL to the HTTPS API base ending in /api. Use same-site custom domains where possible. Cross-site cookies may be blocked by browser privacy settings.
+- Provision ADMIN_USER_IDS with comma-separated existing account IDs. No user is an administrator by default. Test an ordinary account and a staff account separately. Do not use a shared login.
+- Optional Resend delivery needs RESEND_API_KEY and MAIL_FROM on a verified domain. Request links expire after 15 minutes. Verified users receive best-effort order messages. Monitor send failures. No durable retry queue is installed.
+- Configure SERVICE_PINCODES with the approved comma-separated six-digit service areas. Without an allow-list only format is checked. Enable cash on delivery only with ENABLE_COD=true. When no method is configured, the original unpaid order flow remains available and does not collect funds.
+- To test online payments use Razorpay test credentials RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET and a separate RAZORPAY_WEBHOOK_SECRET. Subscribe to payment.captured at /api/payments/webhook. Verify INR amount, repeated delivery, cancellation and reconciliation in test mode. The payment button is on the placed order. Pending orders hold stock until cancellation. Review unpaid reservations and orders marked Refund required manually. No automatic refunds, tax calculation, GST invoice or carrier integration is enabled.
+- Uploaded JPEG, PNG and WebP images must fit within 4 MB and 16 megapixels. The API converts them to WebP and stores them in MongoDB. Monitor storage and clean up orphan uploads under an approved retention policy. Use a separate product per colour. Only enter confirmed measurements. No backfill or production seed is needed for these additive fields. Existing products keep their current sizes. Do not remove a variant that still has active orders.
+- Guest sessions use a disposable identity. Customers must retain their session or print the order before leaving. Establish a retention policy for guest records before broad rollout. Returns are requests only. Staff must confirm available replacements. Approve the policy, legal, contact and size content marked TODO before promoting the storefront.
+
+### Manual verification
+
+1. Check /api/health, /api/ready, /api/schools and /api/products. Confirm the actual deployed commit and verify sitemap.xml and robots.txt content types.
+2. At 360, 768 and 1280 px check light, dark, reduced motion, keyboard focus, mobile menu, hero, search, filter, saved items and browser back.
+3. Open a size guide, change units, attempt an empty selection and check unavailable sizes. Test guest and signed-in add, cart size changes, stock caps, coupon, refresh and sign-out.
+4. Use synthetic data on staging. Check invalid PIN and phone rejection, successful checkout, duplicate submission, confirmation, cancellation and one-time restocking. Confirm cross-account denial. Print an order and request a size change on a delivered fixture.
+5. Check staff filtering, edit conflicts, size stock, image upload, packing slips, CSV, announcements and audit records. Verify access denial for ordinary users.
+6. Run mobile Lighthouse more than once on a quiet device and use a high-refresh display to profile frame times. Review deployed cookie behavior and verify email and payment in provider sandboxes.

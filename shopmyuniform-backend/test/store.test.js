@@ -268,3 +268,29 @@ test("admin overview, inventory and coupon changes require staff", async () => {
     409,
   );
 });
+
+test("guest checkout is isolated and media uploads are staff-only", async () => {
+  const guest = await call("/auth/guest", null, {});
+  assert.equal(guest.user.guest, true);
+  assert.equal((await call("/chat/history", guest.token)).status, 403);
+  const p = await sku(1);
+  await call("/cart/items", guest.token, { productId: p.id, size: "M" });
+  assert.equal((await checkout(guest.token)).status, 201);
+  const staff = await call("/auth/login", null, { email: "b@example.com", password: "test-password" });
+  const sharp = (await import("sharp")).default;
+  const png = await sharp({ create: { width: 8, height: 8, channels: 3, background: "#fff" } })
+    .png()
+    .toBuffer();
+  const upload = (token, body) =>
+    fetch(url + "/media", {
+      method: "POST",
+      body,
+      headers: { authorization: "Bearer " + token, "Content-Type": "image/png" },
+    });
+  assert.equal((await upload(guest.token, png)).status, 403);
+  assert.equal((await upload(staff.token, "bad")).status, 400);
+  const response = await upload(staff.token, png);
+  assert.equal(response.status, 201);
+  const media = await fetch(url + (await response.json()).path);
+  assert.equal(media.headers.get("content-type"), "image/webp");
+});

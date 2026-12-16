@@ -43,7 +43,7 @@ export default function Footer() {
         </Reveal>
         <div className="flex gap-6 flex-wrap items-center">
           <small>© {new Date().getFullYear()} ShopMyUniform</small>
-          {user ? (
+          {user && !user.guest ? (
             <button onClick={() => document.querySelector("[data-chat-widget]")?.click()}>Ask support</button>
           ) : (
             <Link to="/login">Sign in for support</Link>

@@ -75,16 +75,22 @@ export default function ProfileSetup() {
           <h2 className="font-display text-lg font-semibold text-navy">Account</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-sm font-medium text-navy/80">Your name</label>
+              <label htmlFor="profile-0" className="mb-1 block text-sm font-medium text-navy/80">
+                Your name
+              </label>
               <input
+                id="profile-0"
                 className="input-field"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-navy/80">Phone</label>
+              <label htmlFor="profile-1" className="mb-1 block text-sm font-medium text-navy/80">
+                Phone
+              </label>
               <input
+                id="profile-1"
                 className="input-field"
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
@@ -97,8 +103,11 @@ export default function ProfileSetup() {
           <h2 className="font-display text-lg font-semibold text-navy">School & student</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-sm font-medium text-navy/80">School</label>
+              <label htmlFor="profile-2" className="mb-1 block text-sm font-medium text-navy/80">
+                School
+              </label>
               <select
+                id="profile-2"
                 className="input-field"
                 value={form.school}
                 onChange={(e) => setForm({ ...form, school: e.target.value })}
@@ -112,8 +121,11 @@ export default function ProfileSetup() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-navy/80">Grade / class</label>
+              <label htmlFor="profile-3" className="mb-1 block text-sm font-medium text-navy/80">
+                Grade / class
+              </label>
               <select
+                id="profile-3"
                 className="input-field"
                 value={form.studentDetails.grade}
                 onChange={(e) =>
@@ -129,8 +141,11 @@ export default function ProfileSetup() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-navy/80">Student name</label>
+              <label htmlFor="profile-4" className="mb-1 block text-sm font-medium text-navy/80">
+                Student name
+              </label>
               <input
+                id="profile-4"
                 className="input-field"
                 value={form.studentDetails.studentName}
                 onChange={(e) =>
@@ -142,8 +157,11 @@ export default function ProfileSetup() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-navy/80">Section</label>
+              <label htmlFor="profile-5" className="mb-1 block text-sm font-medium text-navy/80">
+                Section
+              </label>
               <input
+                id="profile-5"
                 className="input-field"
                 value={form.studentDetails.section}
                 onChange={(e) =>
@@ -158,32 +176,44 @@ export default function ProfileSetup() {
           <h2 className="font-display text-lg font-semibold text-navy">Delivery address</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-sm font-medium text-navy/80">Address line</label>
+              <label htmlFor="profile-6" className="mb-1 block text-sm font-medium text-navy/80">
+                Address line
+              </label>
               <input
+                id="profile-6"
                 className="input-field"
                 value={form.address.line1}
                 onChange={(e) => setForm({ ...form, address: { ...form.address, line1: e.target.value } })}
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-navy/80">City</label>
+              <label htmlFor="profile-7" className="mb-1 block text-sm font-medium text-navy/80">
+                City
+              </label>
               <input
+                id="profile-7"
                 className="input-field"
                 value={form.address.city}
                 onChange={(e) => setForm({ ...form, address: { ...form.address, city: e.target.value } })}
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-navy/80">State</label>
+              <label htmlFor="profile-8" className="mb-1 block text-sm font-medium text-navy/80">
+                State
+              </label>
               <input
+                id="profile-8"
                 className="input-field"
                 value={form.address.state}
                 onChange={(e) => setForm({ ...form, address: { ...form.address, state: e.target.value } })}
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-navy/80">Pincode</label>
+              <label htmlFor="profile-9" className="mb-1 block text-sm font-medium text-navy/80">
+                Pincode
+              </label>
               <input
+                id="profile-9"
                 className="input-field"
                 value={form.address.pincode}
                 onChange={(e) => setForm({ ...form, address: { ...form.address, pincode: e.target.value } })}

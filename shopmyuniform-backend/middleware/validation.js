@@ -14,6 +14,7 @@ const phone = z
   .regex(/^(?:[+]91)?[6-9][0-9]{9}$/, "Enter a ten-digit mobile number");
 const address = z.strictObject({ line1: field, city: field, state: field, pincode: pin.or(z.literal("")) });
 export const shipping = z.object({
+  saveAddress: z.boolean().optional(),
   method: field.optional(),
   version: z.int().optional(),
   quotedTotal: z.number().optional(),
@@ -61,7 +62,7 @@ export const product = z.strictObject({
   gender: field.optional(),
   price: z.number().nonnegative().max(10000000).multipleOf(0.01),
   images: z
-    .array(z.url({ protocol: /^https$/ }))
+    .array(z.union([z.url({ protocol: /^https$/ }), z.string().regex(/^\/media\/[a-f0-9]{24}$/)]))
     .max(12)
     .optional(),
   sizes: z

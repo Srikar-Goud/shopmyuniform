@@ -5,7 +5,7 @@ import { useLocation, Link, useNavigate, useParams } from "react-router-dom";
 import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
-import ProductImage from "../components/ProductImage";
+import ProductImage, { imageUrl } from "../components/ProductImage";
 import ProductCard from "../components/ProductCard";
 
 function Guide({ product }) {
@@ -82,6 +82,9 @@ export default function ProductDetail() {
     api
       .get("/products/" + id, { signal })
       .then(({ data: { product: p } }) => {
+        document.title = p.name + " · ShopMyUniform";
+        const meta = document.querySelector('meta[name="description"]');
+        if (meta) meta.content = (p.description || p.name).slice(0, 160);
         set(p);
         const saved = sessionStorage.getItem("size:" + id);
         pick(p.sizes.find((s) => s.stock > 0 && s.label === saved)?.label || "");
@@ -158,7 +161,7 @@ export default function ProductDetail() {
           {product.images?.length > 1 &&
             product.images.map((src, i) => (
               <button key={src} aria-pressed={image === i} className="p-1 w-20 h-24" onClick={() => show(i)}>
-                <img src={src} alt={"View " + (i + 1)} className="object-cover h-full" />
+                <img src={imageUrl(src)} alt={"View " + (i + 1)} className="object-cover h-full" />
               </button>
             ))}
         </section>

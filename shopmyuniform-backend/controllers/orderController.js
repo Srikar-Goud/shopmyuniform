@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import Order from "../models/Order.js";
 import { methods, notifyOrder } from "../services/payments.js";
 import { quote } from "../services/pricing.js";
+import User from "../models/User.js";
 import Cart from "../models/Cart.js";
 import Product from "../models/Product.js";
 
@@ -85,6 +86,12 @@ export const checkout = async (req, res, next) => {
         statusHistory: [{ status: "Placed" }],
       });
       await placed.save({ session });
+      if (req.body.saveAddress)
+        await User.updateOne(
+          { _id: req.user.id, guest: { $ne: true } },
+          { $push: { addresses: { $each: [shippingAddress], $slice: -8 } } },
+          { session },
+        );
       cart.items = [];
       cart.coupon = undefined;
       await cart.save({ session });

@@ -108,6 +108,9 @@ export function Campaign({ chooseCategory }) {
               src={
                 { academy: "/academy.webp", sports: "/campus.webp", everyday: "/school-morning.webp" }[name]
               }
+              width="1536"
+              height="1024"
+              loading={i === 0 ? "eager" : "lazy"}
               alt={alt}
               fetchPriority={i === 0 ? "high" : "low"}
             />
@@ -252,40 +255,69 @@ export function SchoolFinder({ schools, error, chooseSchool }) {
     (s.name + " " + s.address).toLowerCase().includes(term.toLowerCase()),
   );
   return (
-    <section className="finder" id="schools">
-      <div className="campus" role="img" aria-label="Illustration of a school courtyard with stone arches" />
-      <div className="school-list">
-        <div className="kicker">School directory</div>
-        <h2>Find your school</h2>
-        <input
-          type="search"
-          placeholder="Search by school or location"
-          aria-label="Search by school or location"
-          value={term}
-          onChange={(e) => setTerm(e.target.value)}
-        />
-        <div>
-          {!options?.length && (
-            <p role="status">
-              {error
-                ? "School directory unavailable. Please reload to retry."
-                : options
-                  ? "No matching schools."
-                  : "Loading schools…"}
-            </p>
-          )}
-          {options?.map((s) => (
-            <button key={s._id} onClick={() => chooseSchool(s._id)}>
-              <span>
-                {s.name}
-                <small>{s.address}</small>
-              </span>
-              <Arrow />
-            </button>
-          ))}
+    <>
+      {schools?.some((s) => s.logo?.startsWith("https://")) && (
+        <div className="overflow-hidden">
+          <div className="school-marks">
+            {[0, 1].map((i) => (
+              <div className="flex gap-12 px-6" key={i} aria-hidden={i === 1}>
+                {schools
+                  .filter((s) => s.logo?.startsWith("https://"))
+                  .map((s) => (
+                    <img
+                      key={s._id}
+                      src={s.logo}
+                      width="76"
+                      height="76"
+                      loading="lazy"
+                      alt={s.name}
+                      className="object-contain"
+                    />
+                  ))}
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
-    </section>
+      )}
+      <section className="finder" id="schools">
+        <div
+          className="campus"
+          role="img"
+          aria-label="Illustration of a school courtyard with stone arches"
+        />
+        <div className="school-list">
+          <div className="kicker">School directory</div>
+          <h2>Find your school</h2>
+          <input
+            type="search"
+            placeholder="Search by school or location"
+            aria-label="Search by school or location"
+            value={term}
+            onChange={(e) => setTerm(e.target.value)}
+          />
+          <div>
+            {!options?.length && (
+              <p role="status">
+                {error
+                  ? "School directory unavailable. Please reload to retry."
+                  : options
+                    ? "No matching schools."
+                    : "Loading schools…"}
+              </p>
+            )}
+            {options?.map((s) => (
+              <button key={s._id} onClick={() => chooseSchool(s._id)}>
+                <span>
+                  {s.name}
+                  <small>{s.address}</small>
+                </span>
+                <Arrow />
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
   );
 }
 export function Books() {

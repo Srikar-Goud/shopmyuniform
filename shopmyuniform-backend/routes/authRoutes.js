@@ -6,10 +6,22 @@ import { register, login, getMe, updateProfile } from "../controllers/authContro
 import { protect } from "../middleware/auth.js";
 
 import { requestLink, redeem } from "../controllers/recovery.js";
+import User from "../models/User.js";
+import { randomBytes, randomUUID } from "node:crypto";
+import { startSession } from "../services/sessions.js";
 const router = express.Router();
 
 router.post("/request-link", throttle("links", 5, 900000), requestLink);
 router.post("/redeem", throttle("redeem", 10, 900000), redeem);
+router.post("/guest", throttle("guest", 5, 900000), async (req, res) => {
+  const user = await User.create({
+    name: "Guest",
+    guest: true,
+    email: randomUUID() + "@guest.invalid",
+    password: randomBytes(32).toString("hex"),
+  });
+  await startSession(user, res, 201);
+});
 router.post("/register", throttle("register", 10, 900000), body(registration), register);
 router.post(
   "/login",

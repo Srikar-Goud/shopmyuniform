@@ -1,7 +1,7 @@
 import { Campaign, Rail, Books, SchoolFinder } from "../components/Editorial";
 import { accessories } from "../components/ProductImage";
-import { useEffect, useState } from "react";
-import { useLocation, useSearchParams } from "react-router-dom";
+import { useMemo, useEffect, useState } from "react";
+import { useLocation, useSearchParams, useParams } from "react-router-dom";
 
 import api from "../api/axios";
 import ProductCard from "../components/ProductCard";
@@ -37,6 +37,7 @@ const CATEGORIES = [
 ];
 
 export default function Home() {
+  const { category } = useParams();
   const { user } = useAuth();
   const [searchParams, writeParams] = useSearchParams();
   const location = useLocation();
@@ -48,13 +49,12 @@ export default function Home() {
   const [failed, setFailed] = useState(false);
   const [schoolError, setSchoolError] = useState(false);
   const [pages, setPages] = useState(1);
-  const [page, setPage] = useState(1);
+  const page = Number(searchParams.get("page")) || 1;
   const [searchInput, setSearchInput] = useState("");
-  const [filters, updateFilters] = useState(null);
+  const [retry, again] = useState(0);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const schoolId = user?.school?._id || user?.school || "";
   const setFilters = (next) => {
-    setPage(1);
     setShowSuggestions(false);
     writeParams(typeof next === "function" ? next(filters) : next, {
       replace: true,
@@ -64,16 +64,21 @@ export default function Home() {
   useEffect(() => {
     const q = searchParams.get("q") || "";
     setSearchInput(q);
-    setPage(Number(searchParams.get("page")) || 1);
-    updateFilters({
+  }, [searchParams]);
+  const filters = useMemo(() => {
+    const q = searchParams.get("q") || "";
+    return {
       ...Object.fromEntries(
         ["size", "min", "max", "sort", "gender"].map((k) => [k, searchParams.get(k) || ""]),
       ),
       q,
       school: searchParams.get("school") ?? schoolId,
-      category: searchParams.get("category") || "",
-    });
-  }, [searchParams, schoolId]);
+      category:
+        searchParams.get("category") ??
+        CATEGORIES.find((c) => c.value.toLowerCase().replaceAll(" ", "-") === category)?.value ??
+        "",
+    };
+  }, [searchParams, schoolId, category]);
 
   // --------------------------------------------------
   // LOAD SCHOOLS
@@ -109,19 +114,37 @@ export default function Home() {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [filters, page]);
+  }, [filters, page, retry]);
 
   useEffect(() => {
     const id = location.hash.slice(1);
     if (!id) {
-      if (location.search) document.getElementById("products")?.scrollIntoView();
+      if (location.search || category) document.getElementById("products")?.scrollIntoView();
       return;
     }
     document.getElementById(id)?.scrollIntoView();
     if (id === "search") document.querySelector("#search input")?.focus({ preventScroll: true });
   }, [location.key, location.hash, !!filters]);
 
-  if (!filters) return null;
+  const [suggestions, suggest] = useState([]);
+  useEffect(() => {
+    const q = searchInput.trim();
+    suggest([]);
+    if (!showSuggestions || q.length < 2) return;
+    const controller = new AbortController();
+    const timer = setTimeout(
+      () =>
+        api
+          .get("/products", { signal: controller.signal, params: { q, school: filters?.school, limit: 5 } })
+          .then(({ data }) => suggest(data.products))
+          .catch(() => {}),
+      250,
+    );
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [searchInput, showSuggestions, filters?.school]);
 
   // SEARCH SUGGESTIONS
   // --------------------------------------------------
@@ -140,7 +163,7 @@ export default function Home() {
     : [];
 
   const matchingProducts = searchText
-    ? products.filter(
+    ? (suggestions.length ? suggestions : products).filter(
         (product) =>
           product.name?.toLowerCase().includes(searchText) ||
           product.description?.toLowerCase().includes(searchText) ||
@@ -505,13 +528,13 @@ export default function Home() {
         {loading ? (
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
             {[1, 2, 3, 4, 5, 6, 7, 8].map((item) => (
-              <div key={item} className="h-80 animate-pulse rounded-md bg-navy/5" />
+              <div key={item} className="h-80 skeleton rounded-md bg-navy/5" />
             ))}
           </div>
         ) : failed ? (
           <div className="text-center">
             Couldn’t load products.{" "}
-            <button className="underline" onClick={() => updateFilters({ ...filters })}>
+            <button className="underline" onClick={() => again((n) => n + 1)}>
               Retry
             </button>
           </div>

@@ -4,7 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import { Arrow } from "./Editorial";
 
 export default function AccountForm({ registering = false }) {
-  const { login, register } = useAuth();
+  const { guest, login, register } = useAuth();
   const navigate = useNavigate();
   const [role, setRole] = useState("parent");
   const [show, setShow] = useState(false);
@@ -106,6 +106,34 @@ export default function AccountForm({ registering = false }) {
             {loading ? "Please wait…" : registering ? "Create account" : "Sign in"}
             <Arrow />
           </button>
+          {!registering && (
+            <details>
+              <summary>Continue as a guest</summary>
+              <p>
+                Orders are accessible only during this guest session. Save your order details before signing
+                out.
+              </p>
+              <button
+                type="button"
+                className="btn-secondary"
+                disabled={loading}
+                onClick={async () => {
+                  setLoading(true);
+                  try {
+                    await guest();
+                    const path = sessionStorage.getItem("returnPath");
+                    sessionStorage.removeItem("returnPath");
+                    navigate(/^\/(products\/[a-f0-9]{24}|cart|checkout)$/.test(path) ? path : "/");
+                  } catch {
+                    setError("Unable to start a guest session");
+                    setLoading(false);
+                  }
+                }}
+              >
+                Start guest session
+              </button>
+            </details>
+          )}
           {!registering && <Link to="/recover">Forgot password?</Link>}
           <div className="swap">
             {registering ? "Already have an account?" : "New here?"}{" "}

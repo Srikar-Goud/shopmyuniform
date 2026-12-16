@@ -5,7 +5,7 @@ import { useAuth } from "../context/AuthContext";
 import { added } from "./Motion";
 import { Link, useNavigate } from "react-router-dom";
 import { Heart } from "./Heart";
-import ProductImage from "./ProductImage";
+import ProductImage, { imageUrl } from "./ProductImage";
 
 export default function ProductCard({ product }) {
   const [error, say] = useState(""),
@@ -50,7 +50,7 @@ export default function ProductCard({ product }) {
         >
           <ProductImage product={product} />
           {product.images?.length > 1 && (
-            <img className="alternate" src={product.images[1]} alt="" loading="lazy" />
+            <img className="alternate" src={imageUrl(product.images[1])} alt="" loading="lazy" />
           )}
         </motion.div>
         <div className="flex flex-1 flex-col gap-1.5 p-4">

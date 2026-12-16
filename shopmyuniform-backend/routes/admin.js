@@ -21,13 +21,15 @@ export async function announcement(req, res) {
   res.json({ message: (await Banner.findOne({ key: "home" }))?.message || "" });
 }
 export function record(req, res, next) {
+  const operation = req.method + " " + req.baseUrl + req.route?.path,
+    resource = req.params?.id || req.body?.code;
   if (req.method !== "GET")
     res.on("finish", () => {
       if (res.statusCode < 300)
         Audit.create({
           actor: req.user.id,
-          operation: req.method + " " + req.baseUrl + req.route?.path,
-          resource: req.params?.id || req.body.code,
+          operation,
+          resource,
         }).catch(() => console.error("Audit write failed"));
     });
   next();
@@ -93,7 +95,7 @@ router.get("/:collection", async (req, res) => {
     .safeParse(req.query);
   if (!Model || !parsed.success) return res.status(400).json({ message: "Invalid list" });
   const { page, q, status } = parsed.data;
-  const filter = {};
+  const filter = Model === User ? { guest: { $ne: true } } : {};
   if (Model === Order && status) filter.status = status;
   if (Model === Product && status === "low") filter["sizes.stock"] = { $lte: 4 };
   const fields = new Map([

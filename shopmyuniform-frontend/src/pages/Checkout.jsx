@@ -35,6 +35,7 @@ export default function Checkout() {
         "/orders/checkout",
         {
           shippingAddress: address,
+          saveAddress: e.currentTarget.elements.namedItem("remember")?.checked,
           version: cart.__v,
           quotedTotal: total,
           method: method || cart.methods?.[0],
@@ -85,6 +86,30 @@ export default function Checkout() {
 
       <form onSubmit={placeOrder} className="mt-6 space-y-4 rounded-lg border border-navy/10 bg-white p-5">
         <h2 className="font-display text-lg font-semibold text-navy">Shipping address</h2>
+        {user.addresses?.length > 0 && (
+          <label>
+            Address book
+            <select
+              className="input-field"
+              defaultValue=""
+              onChange={(e) => {
+                if (e.target.value !== "") setAddress(user.addresses[Number(e.target.value)]);
+              }}
+            >
+              <option value="">Choose saved address</option>
+              {user.addresses.map((a, i) => (
+                <option value={i} key={i}>
+                  {a.line1}, {a.city} {a.pincode}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {!user.guest && (
+          <label className="block">
+            <input type="checkbox" name="remember" /> Save this address with my order
+          </label>
+        )}
         {error && (
           <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
             {error}

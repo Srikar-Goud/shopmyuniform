@@ -24,6 +24,7 @@
     "mongoose": "^9.13.5",
     "rate-limit-redis": "^6.0.2",
     "redis": "^6.4.0",
+    "sharp": "^0.35.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {

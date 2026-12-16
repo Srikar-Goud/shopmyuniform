@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
 
 export default function ChatWidget() {
+  const { pathname } = useLocation();
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState([]);
@@ -34,7 +36,7 @@ export default function ChatWidget() {
     bottomRef.current?.scrollIntoView();
   }, [messages, open]);
 
-  if (!user) return null;
+  if (!user || user.guest) return null;
 
   const send = async (e) => {
     e.preventDefault();
@@ -61,6 +63,11 @@ export default function ChatWidget() {
   return (
     <>
       <button
+        style={
+          !open && /^\/(checkout|cart|profile|admin|orders|products)/.test(pathname)
+            ? { display: "none" }
+            : undefined
+        }
         data-chat-widget
         onClick={() => setOpen((o) => !o)}
         className="fixed bottom-6 right-6 z-[60] grid h-14 w-14 place-items-center rounded-full bg-maroon text-cream shadow-lg transition hover:bg-maroon/90"

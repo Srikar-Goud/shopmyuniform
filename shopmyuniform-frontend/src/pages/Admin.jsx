@@ -29,6 +29,7 @@ function download(rows) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 function ProductForm({ row = {}, save, schools }) {
+  const [uploading, upload] = useState(false);
   const [sizes, set] = useState(row.sizes || [{ label: "", stock: 0 }]);
   return (
     <details>
@@ -118,6 +119,37 @@ function ProductForm({ row = {}, save, schools }) {
         </div>
         <label>
           Image URLs · one HTTPS link per line
+          <input
+            type="file"
+            accept="image/webp,image/jpeg,image/png"
+            multiple
+            disabled={uploading}
+            aria-label="Upload product photos"
+            onChange={async (e) => {
+              const input = e.currentTarget,
+                area = input.form.elements.namedItem("images");
+              const files = Array.from(input.files);
+              if (
+                files.length + area.value.split(/\s+/).filter(Boolean).length > 12 ||
+                files.some((f) => f.size > 4194304)
+              ) {
+                alert("Limit 12 images, up to 4 MB each");
+                return;
+              }
+              upload(true);
+              try {
+                for (const file of files) {
+                  const { data } = await api.post("/media", file, { headers: { "Content-Type": file.type } });
+                  area.value = (area.value + "\n" + data.path).trim();
+                }
+              } catch {
+                alert("Could not upload. Use PNG, JPEG or WebP up to 16 megapixels.");
+              } finally {
+                upload(false);
+                input.value = "";
+              }
+            }}
+          />
           <textarea name="images" defaultValue={row.images?.join("\n")} />
         </label>
         {sizes.map((s, i) => (
@@ -164,7 +196,9 @@ function ProductForm({ row = {}, save, schools }) {
         <label>
           <input name="isActive" defaultChecked={row.isActive !== false} type="checkbox" /> Active in store
         </label>
-        <button className="btn-primary">Save product</button>
+        <button disabled={uploading} className="btn-primary">
+          Save product
+        </button>
       </form>
     </details>
   );

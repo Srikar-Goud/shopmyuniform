@@ -1,3 +1,5 @@
+import api from "../api/axios";
+export const imageUrl = (src) => (src?.startsWith("/media/") ? api.defaults.baseURL + src : src);
 import { useState } from "react";
 import { IconShirt } from "./Icons";
 
@@ -42,8 +44,10 @@ export default function ProductImage({ product }) {
   if (url && !url.startsWith("https://placehold.co/") && !failed) {
     return (
       <img
+        width="480"
+        height="600"
         loading="lazy"
-        src={url}
+        src={imageUrl(url)}
         alt={product.name}
         onError={() => setFailed(true)}
         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
