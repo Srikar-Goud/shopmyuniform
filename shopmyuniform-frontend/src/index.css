@@ -161,3 +161,24 @@ body {
     transform: none;
   }
 }
+.size-chip,
+.buy button {
+  min-height: 44px;
+  min-width: 44px;
+}
+.size-chip[aria-pressed="true"] {
+  background: #10263e;
+  color: white;
+}
+dialog::backdrop {
+  background: #0a1d3580;
+}
+@media (max-width: 767px) {
+  .buy {
+    position: sticky;
+    bottom: 0;
+    background: var(--paper, #fffdf8);
+    padding: 8px;
+    z-index: 5;
+  }
+}

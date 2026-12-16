@@ -208,3 +208,10 @@ test("contact validation and invalid recovery tokens", async () => {
   );
   assert.equal((await call("/auth/redeem", null, { purpose: "verify", token: "a".repeat(64) })).status, 400);
 });
+test("catalog filters match the same available size", async () => {
+  const p = await sku(3);
+  const result = await call("/products?size=M&sort=low&min=200&max=280&school=" + p.school);
+  assert.equal(result.products[0]._id, p.id);
+  assert.equal((await call("/products?size=L&school=" + p.school)).products.length, 0);
+  assert.equal((await call("/products?min=abc")).status, 400);
+});

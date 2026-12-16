@@ -12,7 +12,7 @@ const getOrCreateCart = async (userId) => {
 export const getCart = async (req, res, next) => {
   try {
     const cart = await getOrCreateCart(req.user.id);
-    const populated = await cart.populate("items.product", "name images price sizes school");
+    const populated = await cart.populate("items.product", "name images price sizes school colour category");
     res.json({ cart: populated });
   } catch (err) {
     next(err);
@@ -52,11 +52,17 @@ export const addToCart = async (req, res, next) => {
       }
       existing.quantity += quantity;
     } else {
-      cart.items.push({ product: productId, size, quantity, priceAtAdd: product.price });
+      cart.items.push({
+        product: productId,
+        colour: product.colour,
+        size,
+        quantity,
+        priceAtAdd: product.price,
+      });
     }
 
     await cart.save();
-    const populated = await cart.populate("items.product", "name images price sizes school");
+    const populated = await cart.populate("items.product", "name images price sizes school colour category");
     res.json({ cart: populated });
   } catch (err) {
     next(err);
@@ -88,7 +94,7 @@ export const updateCartItem = async (req, res, next) => {
     }
 
     await cart.save();
-    const populated = await cart.populate("items.product", "name images price sizes school");
+    const populated = await cart.populate("items.product", "name images price sizes school colour category");
     res.json({ cart: populated });
   } catch (err) {
     next(err);
@@ -102,7 +108,7 @@ export const removeCartItem = async (req, res, next) => {
     const item = cart.items.id(itemId);
     if (item) item.deleteOne();
     await cart.save();
-    const populated = await cart.populate("items.product", "name images price sizes school");
+    const populated = await cart.populate("items.product", "name images price sizes school colour category");
     res.json({ cart: populated });
   } catch (err) {
     next(err);

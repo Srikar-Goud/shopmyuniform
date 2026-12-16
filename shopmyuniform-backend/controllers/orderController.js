@@ -46,7 +46,7 @@ export const checkout = async (req, res, next) => {
           {
             $inc: { "sizes.$.stock": -item.quantity },
           },
-          { session, projection: { name: 1, price: 1 } },
+          { session, projection: { colour: 1, name: 1, price: 1 } },
         ).lean();
 
         if (!product) throw conflict("An item is unavailable. Check your cart quantities.");
@@ -55,6 +55,7 @@ export const checkout = async (req, res, next) => {
         items.push({
           product: product._id,
           name: product.name,
+          colour: product.colour,
           size: item.size,
           quantity: item.quantity,
           price: product.price,

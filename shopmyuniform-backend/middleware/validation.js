@@ -66,12 +66,22 @@ export const product = z.strictObject({
       z.strictObject({
         label: required,
         stock: z.int().nonnegative(),
+        waistCm: z.number().positive().optional(),
+        lengthCm: z.number().positive().optional(),
+        shoulderCm: z.number().positive().optional(),
+        inseamCm: z.number().positive().optional(),
         chestIn: z.number().positive().optional(),
         heightCm: z.number().positive().optional(),
       }),
     )
+    .min(1)
     .max(100)
     .refine((rows) => new Set(rows.map((r) => r.label)).size === rows.length),
+  colour: field.optional(),
+  fabric: field.optional(),
+  fit: field.optional(),
+  care: field.optional(),
+  durability: field.optional(),
   sizeGuideNotes: field.optional(),
   isActive: z.boolean().optional(),
 });

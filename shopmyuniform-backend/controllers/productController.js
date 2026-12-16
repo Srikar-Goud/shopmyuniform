@@ -3,10 +3,10 @@ import Product from "../models/Product.js";
 
 // Only identical public reads that overlap in time share work. No stock snapshots persist.
 const pending = new Map();
-async function fetchPage(filter, page, limit, cursor) {
+async function fetchPage(filter, page, limit, cursor, sort) {
   const query = Product.find({ ...filter, ...after(cursor) })
     .populate("school", "name")
-    .sort({ createdAt: -1, _id: -1 })
+    .sort(sort ? { price: sort === "low" ? 1 : -1, _id: 1 } : { createdAt: -1, _id: -1 })
     .lean();
   if (cursor !== undefined) {
     const rows = await query.limit(limit + 1);
@@ -23,9 +23,9 @@ async function fetchPage(filter, page, limit, cursor) {
 // GET /api/products?school=&category=&q=&gender=&page=&limit=
 export const listProducts = async (req, res, next) => {
   try {
-    const { school, category, q, gender, page = 1, limit = 20 } = req.query;
+    const { size, min, max, sort, school, category, q, gender, page = 1, limit = 20 } = req.query;
     if (
-      ![school, category, q, gender].every(
+      ![size, min, max, sort, school, category, q, gender].every(
         (v) => v === undefined || (typeof v === "string" && v.length <= 120),
       ) ||
       (school && !/^[a-f0-9]{24}$/i.test(school)) ||
@@ -40,8 +40,16 @@ export const listProducts = async (req, res, next) => {
     ) {
       return res.status(400).json({ message: "Invalid catalog filters or pagination" });
     }
+    if (
+      (sort && !["low", "high"].includes(sort)) ||
+      [min, max].some((v) => v && !/^\d{1,8}$/.test(v)) ||
+      (sort && req.query.cursor !== undefined)
+    )
+      return res.status(400).json({ message: "Invalid price range or sort" });
     const filter = { isActive: true };
 
+    if (size) filter.sizes = { $elemMatch: { label: size, stock: { $gt: 0 } } };
+    if (min || max) filter.price = { ...(min && { $gte: Number(min) }), ...(max && { $lte: Number(max) }) };
     if (school) filter.school = school;
     if (category) filter.category = category;
     if (gender) filter.gender = gender;
@@ -51,11 +59,11 @@ export const listProducts = async (req, res, next) => {
     if (cursor !== undefined && typeof cursor !== "string") {
       return res.status(400).json({ message: "Invalid cursor" });
     }
-    const key = JSON.stringify([school, category, q, gender, page, limit, cursor]);
+    const key = JSON.stringify([min, max, size, sort, school, category, q, gender, page, limit, cursor]);
     if (!pending.has(key)) {
       pending.set(
         key,
-        fetchPage(filter, Number(page), Number(limit), cursor).finally(() => pending.delete(key)),
+        fetchPage(filter, Number(page), Number(limit), cursor, sort).finally(() => pending.delete(key)),
       );
     }
     res.type("json").send(await pending.get(key));

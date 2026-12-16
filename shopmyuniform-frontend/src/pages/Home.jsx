@@ -38,7 +38,7 @@ const CATEGORIES = [
 
 export default function Home() {
   const { user } = useAuth();
-  const [searchParams] = useSearchParams();
+  const [searchParams, writeParams] = useSearchParams();
   const location = useLocation();
 
   const [schools, setSchools] = useState(null);
@@ -56,12 +56,19 @@ export default function Home() {
   const setFilters = (next) => {
     setPage(1);
     setShowSuggestions(false);
-    updateFilters(next);
+    writeParams(typeof next === "function" ? next(filters) : next, {
+      replace: true,
+      preventScrollReset: true,
+    });
   };
   useEffect(() => {
     const q = searchParams.get("q") || "";
     setSearchInput(q);
-    setFilters({
+    setPage(Number(searchParams.get("page")) || 1);
+    updateFilters({
+      ...Object.fromEntries(
+        ["size", "min", "max", "sort", "gender"].map((k) => [k, searchParams.get(k) || ""]),
+      ),
       q,
       school: searchParams.get("school") ?? schoolId,
       category: searchParams.get("category") || "",
@@ -107,7 +114,7 @@ export default function Home() {
   useEffect(() => {
     const id = location.hash.slice(1);
     if (!id) {
-      window.scrollTo(0, 0);
+      if (location.search) document.getElementById("products")?.scrollIntoView();
       return;
     }
     document.getElementById(id)?.scrollIntoView();
@@ -237,7 +244,7 @@ export default function Home() {
         select={(value) => {
           const term = accessories.find(([, i]) => i === value)[2];
           setSearchInput(term);
-          setFilters({ school: "", category: "Accessory", q: '"' + term + '"' });
+          setFilters({ ...filters, category: "Accessory", q: '"' + term + '"' });
           document.getElementById("products").scrollIntoView();
         }}
       />
@@ -439,6 +446,39 @@ export default function Home() {
                 </select>
               </div>
             </div>
+            <form
+              key={searchParams.toString()}
+              className="grid grid-cols-2 gap-3 mt-4 md:grid-cols-6"
+              onSubmit={(e) => {
+                e.preventDefault();
+                setFilters({ ...filters, ...Object.fromEntries(new FormData(e.currentTarget)) });
+              }}
+            >
+              <select aria-label="Gender" className="input-field" name="gender" defaultValue={filters.gender}>
+                <option value="">All genders</option>
+                {["boy", "girl", "unisex"].map((v) => (
+                  <option key={v}>{v}</option>
+                ))}
+              </select>
+              {["size", "min", "max"].map((name, i) => (
+                <input
+                  key={name}
+                  className="input-field"
+                  type={i ? "number" : "text"}
+                  min="0"
+                  placeholder={["Exact size", "Min ₹", "Max ₹"][i]}
+                  aria-label={name}
+                  name={name}
+                  defaultValue={filters[name]}
+                />
+              ))}
+              <select className="input-field" aria-label="Sort" name="sort" defaultValue={filters.sort}>
+                <option value="">Newest</option>
+                <option value="low">Price ↑</option>
+                <option value="high">Price ↓</option>
+              </select>
+              <button className="btn-primary">Apply</button>
+            </form>
           </Reveal>
         </section>
 
@@ -501,7 +541,7 @@ export default function Home() {
                 className="btn-primary"
                 disabled={page + step < 1 || page + step > pages}
                 onClick={() => {
-                  setPage(page + step);
+                  writeParams({ ...filters, page: page + step }, { replace: true });
                   document.getElementById("products").scrollIntoView();
                 }}
               >

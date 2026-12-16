@@ -317,11 +317,19 @@ const run = async () => {
 
         images: [image(fullName)],
 
-        sizes: categoryData.sizes ? sizeSet(5 + (i % 6)) : oneSize(25 + i * 2),
+        sizes:
+          categoryData.category === "Shoes"
+            ? [1, 2, 3, 4, 5, 6].map((n) => ({ label: "UK " + n, stock: 5 }))
+            : categoryData.sizes
+              ? sizeSet(5 + (i % 6))
+              : oneSize(25 + i * 2),
 
-        sizeGuideNotes: categoryData.sizes
-          ? "True to size. Choose one size up if your child prefers a slightly looser fit."
-          : "One size option available for this item.",
+        sizeGuideNotes:
+          categoryData.category === "Shoes"
+            ? "UK sizes"
+            : categoryData.sizes
+              ? "True to size. Choose one size up if your child prefers a slightly looser fit."
+              : "One size option available for this item.",
 
         isActive: true,
       };

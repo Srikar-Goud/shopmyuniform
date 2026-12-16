@@ -3,6 +3,10 @@ import mongoose from "mongoose";
 const sizeSchema = new mongoose.Schema(
   {
     label: { type: String, required: true }, // e.g. "S", "28", "5-6 yrs"
+    waistCm: Number,
+    lengthCm: Number,
+    shoulderCm: Number,
+    inseamCm: Number,
     chestIn: { type: Number },
     heightCm: { type: Number },
     stock: { type: Number, default: 0 },
@@ -35,6 +39,11 @@ const productSchema = new mongoose.Schema(
     price: { type: Number, required: true },
     images: [{ type: String }],
     sizes: [sizeSchema],
+    colour: String,
+    fabric: String,
+    fit: String,
+    care: String,
+    durability: String,
     sizeGuideNotes: { type: String, default: "" },
     isActive: { type: Boolean, default: true },
   },
