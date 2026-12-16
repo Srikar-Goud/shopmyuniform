@@ -50,6 +50,7 @@ export default function OrderDetail() {
   return (
     <div className="mx-auto max-w-2xl px-5 py-10">
       <div className="flex items-center justify-between">
+        <span aria-hidden className="checkmark" />{" "}
         <h1 className="break-all font-display text-2xl font-semibold text-navy">Order {order.orderNumber}</h1>
         <span className="badge bg-navy/10 text-navy">{order.status}</span>
       </div>
@@ -84,7 +85,11 @@ export default function OrderDetail() {
         <h2 className="font-display text-base font-semibold text-navy">Status history</h2>
         <ul className="mt-3 space-y-2 text-sm">
           {order.statusHistory.map((s, i) => (
-            <li key={i} className="flex justify-between text-navy/70">
+            <li
+              key={i}
+              style={{ animationDelay: i * 60 + "ms" }}
+              className="timeline flex justify-between text-navy/70"
+            >
               <span>{s.status}</span>
               <span className="text-navy/40">{new Date(s.at).toLocaleString()}</span>
             </li>

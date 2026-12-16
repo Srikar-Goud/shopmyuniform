@@ -1,5 +1,7 @@
+import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { added } from "../components/Motion";
+import { useLocation, Link, useNavigate, useParams } from "react-router-dom";
 import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
@@ -67,7 +69,7 @@ export default function ProductDetail() {
     navigate = useNavigate(),
     { user } = useAuth(),
     { cart, addToCart } = useCart();
-  const [product, set] = useState(),
+  const [product, set] = useState(useLocation().state?.preview),
     [related, more] = useState([]),
     [qty, count] = useState(1),
     [size, pick] = useState(""),
@@ -122,6 +124,7 @@ export default function ProductDetail() {
     say("Adding…");
     try {
       await addToCart(id, size, qty);
+      added(document.querySelector(".product-photo"));
       say("Added to cart ✓");
       count(1);
     } catch (e) {
@@ -138,13 +141,14 @@ export default function ProductDetail() {
       </nav>
       <div className="grid gap-10 md:grid-cols-2">
         <section>
-          <button
+          <motion.button
+            layoutId={"photo-" + id}
             className="product-photo w-full flex justify-center items-center aspect-[4/5] overflow-hidden bg-navy/5"
             aria-label="Enlarge product"
             onClick={() => zoom.current.showModal()}
           >
             {photo}
-          </button>
+          </motion.button>
           <dialog ref={zoom} className="m-auto" aria-label="Product zoom">
             <button className="sticky top-0 btn-primary" onClick={() => zoom.current.close()}>
               Close

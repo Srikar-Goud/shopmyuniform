@@ -1,25 +1,25 @@
 :root {
-  --brand: 19 56 45;
-  --ink: 23 44 37;
-  --hover: 36 78 64;
+  --brand: 18 39 66;
+  --ink: 19 34 54;
+  --hover: 41 65 93;
   --paper: 250 249 245;
   --surface: 255 255 255;
   --gold: #866131;
   --light: #f1d8a5;
   --tint: #efece5;
   --serif: "Source Serif 4 Variable", Georgia, serif;
-  --ease: cubic-bezier(0.18, 0.8, 0.24, 1);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --nav: 80px;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --brand: 217 234 221;
-  --hover: 183 206 187;
+  --brand: 223 231 246;
+  --hover: 187 209 229;
   --ink: 236 236 226;
-  --paper: 14 23 21;
-  --surface: 25 37 34;
+  --paper: 12 22 37;
+  --surface: 22 36 55;
   --gold: #e6c68d;
-  --tint: #24332e;
+  --tint: #1d3048;
 }
 body {
   overflow-x: clip;
@@ -80,7 +80,7 @@ select {
 }
 .wordmark svg {
   width: 35px;
-  color: #163e31;
+  color: #122742;
 }
 .store-header nav {
   gap: clamp(18px, 2.4vw, 46px);
@@ -138,7 +138,7 @@ select {
 }
 .page {
   --enter: 36px;
-  animation: arrive 0.55s var(--ease);
+  animation: none;
 }
 .page.back {
   --enter: -36px;
@@ -215,7 +215,7 @@ select {
   object-position: 61% 6%;
 }
 .photo.current img {
-  animation: breathe 10s ease-out both;
+  animation: none;
 }
 .sports img {
   height: 200%;
@@ -692,7 +692,7 @@ footer .wordmark {
 }
 .auth-image {
   background: url(/campus.webp) 78% bottom/auto 200% no-repeat;
-  animation: drift 15s var(--ease) both;
+  animation: drift 0.6s var(--ease) both;
 }
 .joining .auth-image {
   background: url(/academy.webp) 91% center/cover no-repeat;
@@ -1381,5 +1381,297 @@ footer .store-width {
   .printing form,
   [data-chat-widget] {
     display: none !important;
+  }
+}
+:root {
+  --fast: 200ms;
+  --reveal: 600ms;
+  --step: 60ms;
+  --unit: 8px;
+  --line: 1px solid rgb(var(--ink)/0.13);
+}
+html {
+  scroll-behavior: auto;
+}
+.store-header {
+  background: rgb(var(--paper) / 0.88);
+  transition: transform var(--fast) var(--ease);
+}
+.store-header.solid {
+  background: rgb(var(--paper) / 0.95);
+  backdrop-filter: blur(16px);
+}
+.store-header.away:not(:focus-within):not(:has(nav.expanded)) {
+  transform: translateY(-101%);
+}
+.store-header nav {
+  gap: clamp(10px, 1.5vw, 24px);
+}
+.store-header nav a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.store-header nav a:after {
+  bottom: 3px;
+}
+.store-actions span,
+.heart[aria-pressed="true"] {
+  animation: pop var(--fast) var(--ease);
+}
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgb(var(--paper));
+  color: rgb(var(--ink));
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  animation: leave var(--fast) var(--reveal) var(--ease) both;
+}
+.intro span {
+  font: 500 clamp(36px, 7vw, 112px) var(--serif);
+  letter-spacing: -0.06em;
+  animation: rise var(--reveal) var(--ease) both;
+}
+@keyframes leave {
+  to {
+    opacity: 0;
+  }
+}
+.message h1 span,
+.message h1 em,
+.bag-line,
+.timeline,
+.roll {
+  display: inline-block;
+  animation: rise var(--reveal) var(--ease) both;
+}
+.message h1 em {
+  animation-delay: var(--step);
+}
+.timeline,
+.bag-line {
+  display: flex;
+}
+.timeline {
+  border-left: 2px solid var(--gold);
+  padding: 8px;
+  gap: 12px;
+}
+.roll {
+  animation-duration: var(--fast);
+}
+.product-card,
+.product-photo {
+  position: relative;
+  aspect-ratio: 4/5;
+  background: var(--tint);
+  overflow: hidden;
+}
+.product-card .alternate {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--fast) var(--ease);
+}
+.listing:hover .alternate {
+  opacity: 1;
+}
+.listing {
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border: var(--line);
+  border-radius: 8px;
+  background: rgb(var(--surface));
+  padding-bottom: 44px;
+}
+.listing .group {
+  border: none;
+  box-shadow: none;
+}
+.quick {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  min-height: 44px;
+  border-top: var(--line);
+  transition:
+    transform var(--fast) var(--ease),
+    opacity var(--fast) var(--ease);
+}
+@media (hover: hover) and (min-width: 1024px) {
+  .listing {
+    padding: 0;
+  }
+  .quick {
+    background: rgb(var(--brand));
+    color: rgb(var(--paper));
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  .listing:is(:hover, :focus-within) .quick {
+    transform: none;
+    opacity: 1;
+  }
+  .listing:is(:hover, :focus-within) .group > div:last-child {
+    transform: translateY(-44px);
+    background: rgb(var(--surface));
+    transition: transform var(--fast) var(--ease);
+  }
+}
+dialog {
+  color: rgb(var(--ink));
+  background: rgb(var(--paper));
+}
+.bag {
+  margin: 0 0 0 auto;
+  width: min(420px, 100vw);
+  height: 100dvh;
+  max-height: none;
+  max-width: none;
+}
+.bag[open] {
+  animation: drawer var(--reveal) var(--ease);
+}
+@keyframes drawer {
+  from {
+    transform: translateX(100%);
+  }
+}
+.buy {
+  background: rgb(var(--paper));
+}
+.size-chip[aria-pressed="true"] {
+  animation: selectSize var(--fast) var(--ease);
+}
+@keyframes selectSize {
+  0% {
+    transform: scale(0.96);
+  }
+  60% {
+    transform: scale(1.045);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.field {
+  position: relative;
+}
+.field .input-field {
+  padding: 21px 14px 7px;
+}
+.field span {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  transform-origin: left;
+  pointer-events: none;
+  transition: transform var(--fast) var(--ease);
+}
+.field input:is(:focus, :not(:placeholder-shown)) + span {
+  transform: translateY(-11px) scale(0.76);
+}
+.progress-rule {
+  height: 3px;
+  background: var(--gold);
+  transform-origin: left;
+  animation: extend var(--reveal) var(--ease);
+  margin-bottom: 24px;
+}
+@keyframes extend {
+  from {
+    transform: scaleX(0);
+  }
+}
+.checkmark {
+  display: block;
+  width: 22px;
+  height: 12px;
+  flex: none;
+  border-left: 2px solid var(--gold);
+  border-bottom: 2px solid var(--gold);
+  transform: rotate(-45deg);
+  animation: tick var(--reveal) var(--ease);
+}
+@keyframes tick {
+  from {
+    transform: rotate(-45deg) scaleX(0);
+  }
+}
+[role="alert"] {
+  animation: shake 150ms var(--ease);
+}
+@keyframes shake {
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+.toast-fixed {
+  animation: rise var(--fast) var(--ease);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(button, a, input, select, .store *, .auth *) {
+    transition-property: transform, opacity;
+  }
+  .page .reveal,
+  .caption > *,
+  .auth-photo,
+  .auth form > *,
+  .hero-links,
+  .photo,
+  .store-actions button svg {
+    animation-duration: var(--reveal);
+    animation-timing-function: var(--ease);
+    transition-duration: var(--reveal);
+    transition-timing-function: var(--ease);
+  }
+  .btn-primary,
+  .btn-secondary,
+  .store-header nav a:after,
+  .group,
+  .size-chip,
+  .input-field {
+    transition:
+      transform var(--fast) var(--ease),
+      opacity var(--fast) var(--ease);
+  }
+}
+@media (max-width: 760px) {
+  .buy {
+    padding-right: 60px;
+  }
+  .buy .btn-primary {
+    padding-inline: 8px;
+  }
+  .listing h3 {
+    overflow-wrap: anywhere;
+  }
+  .listing .badge {
+    white-space: normal;
+  }
+  .listing .product-card + .flex {
+    padding: 12px;
+  }
+  .listing .product-card + .flex > div {
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    transition: none !important;
+    animation: none !important;
   }
 }

@@ -119,7 +119,7 @@ export function Campaign({ chooseCategory }) {
           <div key={photo} className="caption">
             <div className="kicker">{caption}</div>
             <h1>
-              {line}
+              <span>{line}</span>
               <br />
               <em>{accent}</em>
             </h1>

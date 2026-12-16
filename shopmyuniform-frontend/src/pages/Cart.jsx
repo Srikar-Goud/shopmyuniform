@@ -91,7 +91,9 @@ export default function Cart() {
                   >
                     −
                   </button>
-                  <span className="w-7 text-center text-sm">{item.quantity}</span>
+                  <span key={item.quantity} className="roll w-7 text-center text-sm">
+                    {item.quantity}
+                  </span>
                   <button
                     disabled={
                       item.quantity >= (item.product?.sizes.find((s) => s.label === item.size)?.stock || 0)

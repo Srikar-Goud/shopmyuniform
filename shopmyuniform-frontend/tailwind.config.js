@@ -15,7 +15,7 @@ export default {
         mustard: "#D6AB65",
       },
       fontFamily: {
-        display: ["DM Sans Variable", "sans-serif"],
+        display: ["Source Serif 4 Variable", "Georgia", "serif"],
         body: ["DM Sans Variable", "sans-serif"],
       },
     },

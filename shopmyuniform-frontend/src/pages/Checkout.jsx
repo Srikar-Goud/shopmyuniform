@@ -65,6 +65,7 @@ export default function Checkout() {
 
   return (
     <div className="mx-auto max-w-2xl px-5 py-10">
+      <div className="progress-rule" aria-hidden="true" />
       <h1 className="font-display text-3xl font-semibold text-navy">Checkout</h1>
 
       <div className="mt-6 rounded-lg border border-navy/10 bg-white p-4">
@@ -84,7 +85,11 @@ export default function Checkout() {
 
       <form onSubmit={placeOrder} className="mt-6 space-y-4 rounded-lg border border-navy/10 bg-white p-5">
         <h2 className="font-display text-lg font-semibold text-navy">Shipping address</h2>
-        {error && <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+        {error && (
+          <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+            {error}
+          </p>
+        )}
         {Object.entries({
           line1: "Address line",
           city: "City",
