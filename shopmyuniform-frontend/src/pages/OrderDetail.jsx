@@ -1,21 +1,27 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
+import { useCart } from "../context/CartContext";
 import api from "../api/axios";
 
 export default function OrderDetail() {
   const { id } = useParams();
+  const { addToCart } = useCart();
   const [order, setOrder] = useState(null);
   const [reason, setReason] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState("");
 
-  const load = () => api.get(`/orders/${id}`).then(({ data }) => setOrder(data.order));
+  const load = () =>
+    api
+      .get(`/orders/${id}`)
+      .then(({ data }) => setOrder(data.order))
+      .catch(() => setMessage("Order unavailable. Check your connection and order number."));
 
   useEffect(() => {
     load();
   }, [id]);
 
-  if (!order) return <p className="py-16 text-center text-navy/50">Loading...</p>;
+  if (!order) return <p className="py-16 text-center text-navy/50">{message || "Loading..."}</p>;
 
   const canReturn =
     order.status === "Delivered" && Date.now() - Date.parse(order.deliveredAt) <= 15 * 86400000;
@@ -25,7 +31,13 @@ export default function OrderDetail() {
     setSubmitting(true);
     setMessage("");
     try {
-      await api.post(`/orders/${order._id}/return`, { reason });
+      const fields = new FormData(e.currentTarget);
+      await api.post(`/orders/${order._id}/return`, {
+        reason,
+        line: Number(fields.get("line")),
+        quantity: Number(fields.get("quantity")),
+        size: fields.get("size").trim(),
+      });
       setMessage("Return/exchange request submitted.");
       load();
     } catch (err) {
@@ -47,9 +59,19 @@ export default function OrderDetail() {
         {order.items.map((item, i) => (
           <div key={i} className="flex justify-between py-1.5 text-sm">
             <span className="text-navy/80">
-              {item.name} ({item.size}) × {item.quantity}
+              {item.name} ({item.size} {item.colour}) × {item.quantity}
             </span>
             <span className="font-medium text-navy">₹{item.price * item.quantity}</span>
+            <button
+              className="underline print:hidden"
+              onClick={() =>
+                addToCart(item.product, item.size, item.quantity)
+                  .then(() => setMessage("Added to cart"))
+                  .catch(() => setMessage("Item unavailable"))
+              }
+            >
+              Reorder
+            </button>
           </div>
         ))}
         <div className="mt-2 flex justify-between border-t border-navy/10 pt-2 font-semibold text-navy">
@@ -75,10 +97,91 @@ export default function OrderDetail() {
         )}
       </div>
 
+      <p role="status" className="my-4">
+        {message}
+      </p>
+      <p>
+        {order.method} · {order.payment} {order.discount > 0 && " · Discount ₹" + order.discount}
+      </p>
+      <p>{Object.values(order.shippingAddress || {}).join(", ")}</p>
+      <div className="flex flex-wrap gap-5 my-6 print:hidden">
+        {order.tracking && (
+          <a href={order.tracking} target="_blank" rel="noreferrer">
+            Track parcel
+          </a>
+        )}
+        <button className="underline" onClick={() => window.print()}>
+          Print / Save order PDF
+        </button>
+        {order.payment === "Pending" && order.status === "Placed" && (
+          <button
+            className="btn-primary"
+            onClick={async () => {
+              try {
+                const { data } = await api.post("/orders/" + order._id + "/payment", {});
+                if (!window.Razorpay)
+                  await new Promise((resolve, reject) => {
+                    const s = document.createElement("script");
+                    s.src = "https://checkout.razorpay.com/v1/checkout.js";
+                    s.onload = resolve;
+                    s.onerror = reject;
+                    document.head.appendChild(s);
+                  });
+                new window.Razorpay({
+                  ...data,
+                  handler: () => {
+                    setMessage("Waiting for payment verification. Refresh to check status.");
+                    load();
+                  },
+                }).open();
+              } catch {
+                setMessage("Could not start payment. Please retry.");
+              }
+            }}
+          >
+            Pay online
+          </button>
+        )}
+        {["Placed", "Processing", "Confirmed", "Packed"].includes(order.status) && (
+          <button
+            className="underline"
+            onClick={async () => {
+              if (!confirm("Cancel this order?")) return;
+              try {
+                await api.post("/orders/" + order._id + "/cancel", {});
+                load();
+              } catch {
+                setMessage("Could not cancel. Check the latest status.");
+              }
+            }}
+          >
+            Cancel order
+          </button>
+        )}
+      </div>
       {canReturn && (
         <form onSubmit={submitReturn} className="mt-6 rounded-lg border border-navy/10 bg-white p-4">
           <h2 className="font-display text-base font-semibold text-navy">Return / Exchange</h2>
+          <label>
+            Item
+            <select className="input-field" name="line">
+              {order.items.map((i, n) => (
+                <option key={n} value={n}>
+                  {i.name} {i.size}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Quantity
+            <input className="input-field" required name="quantity" type="number" min="1" defaultValue="1" />
+          </label>
+          <label>
+            Replacement size (leave blank for return)
+            <input name="size" className="input-field" />
+          </label>
           <textarea
+            aria-label="Reason"
             className="input-field mt-3"
             rows={2}
             placeholder="Reason (e.g. size doesn't fit)"

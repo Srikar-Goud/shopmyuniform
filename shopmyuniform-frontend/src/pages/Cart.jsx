@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 
 export default function Cart() {
-  const { cart, updateItem, removeItem, total, refreshCart } = useCart();
+  const { failed, applyCoupon, cart, updateItem, removeItem, total, refreshCart } = useCart();
   const navigate = useNavigate();
   const [error, setError] = useState("");
   async function change(operation) {
@@ -17,6 +17,12 @@ export default function Cart() {
     }
   }
 
+  if (failed)
+    return (
+      <button className="btn-primary m-10" onClick={refreshCart}>
+        Cart unavailable · Retry
+      </button>
+    );
   const items = cart.items || [];
 
   return (
@@ -45,8 +51,38 @@ export default function Cart() {
                 </div>
                 <div className="flex-1">
                   <p className="font-medium text-navy">{item.product?.name}</p>
-                  <p className="text-xs text-navy/50">Size: {item.size}</p>
-                  <p className="text-sm font-semibold text-navy">₹{item.priceAtAdd}</p>
+                  <p className="text-xs text-navy/50">
+                    {item.colour}{" "}
+                    <label>
+                      Size{" "}
+                      <select
+                        className="bg-transparent"
+                        value={item.size}
+                        onChange={(e) =>
+                          change(updateItem(item._id, item.quantity, { size: e.target.value }))
+                        }
+                      >
+                        {item.product?.sizes.map((s) => (
+                          <option key={s.label} disabled={s.stock < item.quantity}>
+                            {s.label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </p>
+                  <p className="text-sm font-semibold text-navy">
+                    ₹{item.priceAtAdd}{" "}
+                    {item.product && item.product.price !== item.priceAtAdd && (
+                      <button
+                        className="underline"
+                        onClick={() =>
+                          change(updateItem(item._id, item.quantity, { acceptPrice: item.product.price }))
+                        }
+                      >
+                        Accept new price ₹{item.product.price}
+                      </button>
+                    )}
+                  </p>
                 </div>
                 <div className="flex items-center rounded-md border border-navy/20">
                   <button
@@ -57,6 +93,9 @@ export default function Cart() {
                   </button>
                   <span className="w-7 text-center text-sm">{item.quantity}</span>
                   <button
+                    disabled={
+                      item.quantity >= (item.product?.sizes.find((s) => s.label === item.size)?.stock || 0)
+                    }
                     onClick={() => change(updateItem(item._id, item.quantity + 1))}
                     className="px-2.5 py-1.5 text-navy"
                   >
@@ -73,6 +112,27 @@ export default function Cart() {
             ))}
           </div>
 
+          <form
+            className="flex gap-3 my-5"
+            onSubmit={(e) => {
+              e.preventDefault();
+              change(applyCoupon(e.target.code.value));
+            }}
+          >
+            <input
+              className="input-field"
+              name="code"
+              aria-label="Coupon code"
+              placeholder="Coupon code"
+              defaultValue={cart.coupon}
+            />
+            <button>Apply</button>
+          </form>
+          {cart.discount > 0 && (
+            <p>
+              {cart.coupon} · −₹{cart.discount}
+            </p>
+          )}
           <div className="mt-6 flex items-center justify-between rounded-lg bg-navy/5 px-5 py-4">
             <span className="font-medium text-navy">Total</span>
             <span className="font-display text-xl font-semibold text-navy">₹{total}</span>

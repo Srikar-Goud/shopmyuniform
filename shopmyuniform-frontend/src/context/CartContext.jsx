@@ -6,6 +6,7 @@ const CartContext = createContext(null);
 
 export function CartProvider({ children }) {
   const { user } = useAuth();
+  const [failed, fail] = useState(false);
   const [cart, setCart] = useState({ items: [] });
 
   const refreshCart = useCallback(async () => {
@@ -16,8 +17,9 @@ export function CartProvider({ children }) {
     try {
       const { data } = await api.get("/cart");
       setCart(data.cart);
+      fail(false);
     } catch {
-      // ignore - user may not be logged in yet
+      fail(true);
     }
   }, [user]);
 
@@ -30,8 +32,12 @@ export function CartProvider({ children }) {
     setCart(data.cart);
   };
 
-  const updateItem = async (itemId, quantity) => {
-    const { data } = await api.put(`/cart/items/${itemId}`, { quantity });
+  const applyCoupon = async (code) => {
+    const { data } = await api.put("/cart/coupon", { code });
+    setCart(data.cart);
+  };
+  const updateItem = async (itemId, quantity, extra = {}) => {
+    const { data } = await api.put(`/cart/items/${itemId}`, { quantity, ...extra });
     setCart(data.cart);
   };
 
@@ -41,10 +47,12 @@ export function CartProvider({ children }) {
   };
 
   const itemCount = cart.items?.reduce((sum, i) => sum + i.quantity, 0) || 0;
-  const total = cart.items?.reduce((sum, i) => sum + i.quantity * i.priceAtAdd, 0) || 0;
+  const total = cart.total || 0;
 
   return (
-    <CartContext.Provider value={{ cart, refreshCart, addToCart, updateItem, removeItem, itemCount, total }}>
+    <CartContext.Provider
+      value={{ failed, applyCoupon, cart, refreshCart, addToCart, updateItem, removeItem, itemCount, total }}
+    >
       {children}
     </CartContext.Provider>
   );

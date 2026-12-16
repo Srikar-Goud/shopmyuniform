@@ -98,11 +98,8 @@ export async function getDeliveryInfo({ userId, orderNumber }) {
 export async function getReturnPolicy() {
   return {
     windowDays: 15,
-    condition: "Unworn, unwashed, with original tags attached.",
-    eligibility: "Available once an order status is Delivered. Not applicable to customized name-tag items.",
     process:
-      "Use the 'Return / Exchange' button on the order details page. A pickup is scheduled within 2-3 business days.",
-    refundTimeline: "5-7 business days after the item passes quality check at the warehouse.",
+      "Use the return request on a delivered order. Ask the store to confirm eligibility, pickup and refund details.",
   };
 }
 

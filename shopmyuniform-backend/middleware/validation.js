@@ -14,6 +14,9 @@ const phone = z
   .regex(/^(?:[+]91)?[6-9][0-9]{9}$/, "Enter a ten-digit mobile number");
 const address = z.strictObject({ line1: field, city: field, state: field, pincode: pin.or(z.literal("")) });
 export const shipping = z.object({
+  method: field.optional(),
+  version: z.int().optional(),
+  quotedTotal: z.number().optional(),
   shippingAddress: z.strictObject({
     line1: required,
     city: required,
@@ -26,7 +29,7 @@ export const shipping = z.object({
           .includes(v),
       "Delivery unavailable at this PIN",
     ),
-    phone: phone.optional(),
+    phone,
   }),
 });
 export const profile = z

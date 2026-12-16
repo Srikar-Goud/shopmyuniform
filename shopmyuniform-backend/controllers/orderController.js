@@ -2,6 +2,8 @@ import { after, cursorFor } from "../utils/cursor.js";
 import { randomBytes } from "node:crypto";
 import mongoose from "mongoose";
 import Order from "../models/Order.js";
+import { methods, notifyOrder } from "../services/payments.js";
+import { quote } from "../services/pricing.js";
 import Cart from "../models/Cart.js";
 import Product from "../models/Product.js";
 
@@ -15,13 +17,14 @@ export const checkout = async (req, res, next) => {
     if (!/^[a-zA-Z0-9_-]{16,100}$/.test(checkoutKey || "")) {
       return res.status(400).json({ message: "Idempotency-Key required" });
     }
-    const { shippingAddress } = req.body;
+    const { shippingAddress, method = methods()[0] } = req.body;
 
     const { order, replay } = await mongoose.connection.transaction(async (session) => {
       const existing = await Order.findOne({ user: req.user.id, checkoutKey }).session(session);
       if (existing) {
         if (
-          ["line1", "city", "state", "pincode"].some(
+          existing.method !== method ||
+          ["line1", "city", "state", "pincode", "phone"].some(
             (k) => existing.shippingAddress[k] !== shippingAddress[k],
           )
         ) {
@@ -32,6 +35,9 @@ export const checkout = async (req, res, next) => {
       const cart = await Cart.findOne({ user: req.user.id }).session(session);
       if (!cart?.items.length) throw conflict("Your cart is empty");
 
+      if (!methods().includes(method)) throw conflict("Payment method unavailable");
+      if (req.body.version !== undefined && req.body.version !== cart.__v)
+        throw conflict("Cart changed. Review it again.");
       const items = [];
       let total = 0;
       for (const item of cart.items) {
@@ -63,22 +69,29 @@ export const checkout = async (req, res, next) => {
         total += Math.round(product.price * 100) * item.quantity;
       }
 
+      const pricing = await quote(total, cart.coupon, session);
+      if (req.body.quotedTotal !== undefined && pricing.total !== req.body.quotedTotal)
+        throw conflict("Total changed. Review your cart.");
       const placed = new Order({
+        ...pricing,
+        method,
+        payment: method === "Online" ? "Pending" : "Unpaid",
         checkoutKey,
         orderNumber: `SMU${randomBytes(8).toString("hex").toUpperCase()}`,
         user: req.user.id,
         items,
-        total: total / 100,
+
         shippingAddress,
         statusHistory: [{ status: "Placed" }],
-        expectedDeliveryDate: new Date(Date.now() + 7 * 86400000),
       });
       await placed.save({ session });
       cart.items = [];
+      cart.coupon = undefined;
       await cart.save({ session });
       return { order: placed };
     });
     order.checkoutKey = undefined;
+    if (!replay) void notifyOrder(order);
     res.status(replay ? 200 : 201).json({ order });
   } catch (err) {
     next(err);
@@ -109,6 +122,7 @@ export const getOrderById = async (req, res, next) => {
       : { orderNumber: id, user: req.user.id };
     const order = await Order.findOne(filter);
     if (!order) return res.status(404).json({ message: "Order not found" });
+    if (req.method !== "GET") void notifyOrder(order);
     res.json({ order });
   } catch (err) {
     next(err);
@@ -119,16 +133,33 @@ export const getOrderById = async (req, res, next) => {
 export const updateOrderStatus = async (req, res, next) => {
   try {
     const { status } = req.body;
-    const order = await Order.findById(req.params.id);
+    const order = await Order.findOne({
+      _id: req.params.id,
+      ...(req.customerCancel ? { user: req.user.id } : {}),
+    });
     if (!order) return res.status(404).json({ message: "Order not found" });
 
     const transitions = {
-      Placed: ["Processing", "Cancelled"],
+      Placed: ["Confirmed", "Processing", "Cancelled"],
+      Confirmed: ["Packed", "Cancelled"],
+      Packed: ["Shipped", "Cancelled"],
       Processing: ["Shipped", "Cancelled"],
       Shipped: ["Delivered"],
       "Return Requested": ["Returned"],
     };
     if (!transitions[order.status]?.includes(status)) throw conflict("Invalid order transition");
+    if (status !== "Cancelled" && order.method === "Online" && order.payment !== "Paid")
+      throw conflict("Awaiting verified payment");
+    if (status === "Cancelled" && order.payment === "Paid") order.payment = "Refund required";
+    if (req.body.tracking) {
+      if (
+        typeof req.body.tracking !== "string" ||
+        !URL.canParse(req.body.tracking) ||
+        new URL(req.body.tracking).protocol !== "https:"
+      )
+        throw conflict("Invalid tracking link");
+      order.tracking = req.body.tracking;
+    }
     order.status = status;
     order.statusHistory.push({ status, at: new Date() });
     if (status === "Delivered") order.deliveredAt = new Date();
@@ -146,6 +177,7 @@ export const updateOrderStatus = async (req, res, next) => {
       }
     });
 
+    if (req.method !== "GET") void notifyOrder(order);
     res.json({ order });
   } catch (err) {
     next(err);
@@ -170,10 +202,34 @@ export const requestReturn = async (req, res, next) => {
     if (reason !== undefined && (typeof reason !== "string" || reason.length > 500)) {
       return res.status(400).json({ message: "Invalid return reason" });
     }
+    const { line = 0, quantity = 1, size = "" } = req.body;
+    const item = order.items[line];
+    if (
+      !Number.isInteger(line) ||
+      !item ||
+      !Number.isInteger(quantity) ||
+      quantity < 1 ||
+      quantity > item.quantity ||
+      typeof size !== "string" ||
+      size.length > 100
+    )
+      throw conflict("Invalid return details");
+    if (
+      size &&
+      (size === item.size ||
+        !(await Product.exists({
+          _id: item.product,
+          isActive: true,
+          sizes: { $elemMatch: { label: size, stock: { $gte: quantity } } },
+        })))
+    )
+      throw conflict("Replacement size unavailable");
+    order.request = { line, quantity, size, reason };
     order.status = "Return Requested";
     order.statusHistory.push({ status: `Return Requested: ${reason || "no reason given"}`, at: new Date() });
     await order.save();
 
+    if (req.method !== "GET") void notifyOrder(order);
     res.json({ order });
   } catch (err) {
     next(err);

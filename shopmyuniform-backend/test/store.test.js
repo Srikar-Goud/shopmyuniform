@@ -10,7 +10,13 @@ import User from "../models/User.js";
 import { startSession } from "../services/sessions.js";
 
 let server, url;
-const address = { line1: "1 Street", city: "Hyderabad", state: "Telangana", pincode: "500001" };
+const address = {
+  phone: "9876543210",
+  line1: "1 Street",
+  city: "Hyderabad",
+  state: "Telangana",
+  pincode: "500001",
+};
 const sku = (stock) =>
   Product.create({
     name: "Shirt",
@@ -214,4 +220,35 @@ test("catalog filters match the same available size", async () => {
   assert.equal(result.products[0]._id, p.id);
   assert.equal((await call("/products?size=L&school=" + p.school)).products.length, 0);
   assert.equal((await call("/products?min=abc")).status, 400);
+});
+test("signed payment capture is idempotent and cancellation restores stock once", async () => {
+  const { createHmac } = await import("node:crypto");
+  const a = await call("/auth/login", null, { email: "b@example.com", password: "test-password" });
+  const p = await sku(2);
+  await call("/cart/items", a.token, { productId: p.id, size: "M", quantity: 1 });
+  const { order } = await checkout(a.token);
+  await Order.updateOne({ _id: order._id }, { method: "Online", gatewayId: "gateway", payment: "Pending" });
+  process.env.RAZORPAY_WEBHOOK_SECRET = randomUUID();
+  const payload = {
+    event: "payment.captured",
+    payload: {
+      payment: {
+        entity: { id: "pay", order_id: "gateway", amount: 27500, status: "captured", currency: "INR" },
+      },
+    },
+  };
+  const signed = () =>
+    call("/payments/webhook", null, payload, {
+      "x-razorpay-signature": createHmac("sha256", process.env.RAZORPAY_WEBHOOK_SECRET)
+        .update(JSON.stringify(payload))
+        .digest("hex"),
+    });
+  assert.equal((await call("/payments/webhook", null, payload)).status, 400);
+  assert.equal((await signed()).status, 204);
+  assert.equal((await signed()).status, 204);
+  const cancel = () => call("/orders/" + order._id + "/cancel", a.token, {});
+  assert.equal((await cancel()).status, 200);
+  assert.equal((await cancel()).status, 409);
+  assert.equal((await Product.findById(p.id)).sizes[0].stock, 2);
+  assert.equal((await Order.findById(order._id)).payment, "Refund required");
 });

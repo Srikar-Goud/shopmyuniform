@@ -18,6 +18,14 @@ const orderSchema = new mongoose.Schema(
     checkoutKey: { type: String, select: false },
     user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
     items: [orderItemSchema],
+    method: String,
+    payment: String,
+    paymentId: String,
+    gatewayId: { type: String, unique: true, sparse: true },
+    tracking: String,
+    discount: Number,
+    coupon: String,
+    request: { line: Number, quantity: Number, size: String, reason: String },
     total: { type: Number, required: true },
     shippingAddress: {
       line1: String,
@@ -28,7 +36,17 @@ const orderSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["Placed", "Processing", "Shipped", "Delivered", "Cancelled", "Return Requested", "Returned"],
+      enum: [
+        "Placed",
+        "Confirmed",
+        "Packed",
+        "Processing",
+        "Shipped",
+        "Delivered",
+        "Cancelled",
+        "Return Requested",
+        "Returned",
+      ],
       default: "Placed",
     },
     statusHistory: [

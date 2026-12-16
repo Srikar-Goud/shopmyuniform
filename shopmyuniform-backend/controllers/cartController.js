@@ -1,3 +1,4 @@
+import { present, quote } from "../services/pricing.js";
 import Cart from "../models/Cart.js";
 import Product from "../models/Product.js";
 
@@ -12,8 +13,7 @@ const getOrCreateCart = async (userId) => {
 export const getCart = async (req, res, next) => {
   try {
     const cart = await getOrCreateCart(req.user.id);
-    const populated = await cart.populate("items.product", "name images price sizes school colour category");
-    res.json({ cart: populated });
+    return present(cart, res);
   } catch (err) {
     next(err);
   }
@@ -62,8 +62,7 @@ export const addToCart = async (req, res, next) => {
     }
 
     await cart.save();
-    const populated = await cart.populate("items.product", "name images price sizes school colour category");
-    res.json({ cart: populated });
+    return present(cart, res);
   } catch (err) {
     next(err);
   }
@@ -84,18 +83,27 @@ export const updateCartItem = async (req, res, next) => {
     if (quantity === 0) {
       item.deleteOne();
     } else {
-      const available = await Product.exists({
-        _id: item.product,
-        isActive: true,
-        sizes: { $elemMatch: { label: item.size, stock: { $gte: quantity } } },
-      });
-      if (!available) return res.status(409).json({ message: "Insufficient stock" });
-      item.quantity = quantity;
+      const size = req.body.size ?? item.size;
+      const product = await Product.findOne({ _id: item.product, isActive: true }).lean();
+      const row = product?.sizes.find((s) => s.label === size);
+      const other = cart.items.find((i) => i !== item && i.product.equals(item.product) && i.size === size);
+      if (!row || row.stock < quantity + (other?.quantity || 0))
+        return res.status(409).json({ message: "Insufficient stock" });
+      if (product.price !== item.priceAtAdd && req.body.acceptPrice !== product.price)
+        return res.status(409).json({ message: "Review the new price first" });
+      if (other) {
+        other.quantity += quantity;
+        other.priceAtAdd = product.price;
+        item.deleteOne();
+      } else {
+        item.quantity = quantity;
+        item.size = size;
+        item.priceAtAdd = product.price;
+      }
     }
 
     await cart.save();
-    const populated = await cart.populate("items.product", "name images price sizes school colour category");
-    res.json({ cart: populated });
+    return present(cart, res);
   } catch (err) {
     next(err);
   }
@@ -108,9 +116,17 @@ export const removeCartItem = async (req, res, next) => {
     const item = cart.items.id(itemId);
     if (item) item.deleteOne();
     await cart.save();
-    const populated = await cart.populate("items.product", "name images price sizes school colour category");
-    res.json({ cart: populated });
+    return present(cart, res);
   } catch (err) {
     next(err);
   }
 };
+export async function coupon(req, res) {
+  const code = typeof req.body.code === "string" ? req.body.code.trim().toUpperCase() : null;
+  if (code === null || code.length > 30 || (code && !(await quote(0, code)).coupon))
+    return res.status(400).json({ message: "Coupon unavailable" });
+  const cart = await getOrCreateCart(req.user.id);
+  cart.coupon = code;
+  await cart.save();
+  return present(cart, res);
+}

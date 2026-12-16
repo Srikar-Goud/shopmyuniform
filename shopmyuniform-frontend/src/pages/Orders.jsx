@@ -13,15 +13,19 @@ const STATUS_STYLES = {
 };
 
 export default function Orders() {
+  const [error, fail] = useState(false);
   const [orders, setOrders] = useState(null);
   const [cursor, setCursor] = useState(null);
   const [loading, setLoading] = useState(false);
   const load = async (after) => {
+    fail(false);
     setLoading(true);
     try {
       const { data } = await api.get("/orders/my-orders", { params: { cursor: after } });
       setOrders((prev) => (after ? [...prev, ...data.orders] : data.orders));
       setCursor(data.nextCursor);
+    } catch {
+      fail(true);
     } finally {
       setLoading(false);
     }
@@ -35,7 +39,9 @@ export default function Orders() {
     <div className="mx-auto max-w-3xl px-5 py-10">
       <h1 className="font-display text-3xl font-semibold text-navy">My orders</h1>
 
-      {orders === null ? (
+      {error ? (
+        <button onClick={() => load()}>Unable to load orders · Retry</button>
+      ) : orders === null ? (
         <p className="mt-8 text-navy/50">Loading...</p>
       ) : orders.length === 0 ? (
         <div className="mt-10 rounded-lg border border-dashed border-navy/20 py-16 text-center">
