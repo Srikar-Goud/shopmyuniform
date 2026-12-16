@@ -95,8 +95,11 @@ export const createProduct = async (req, res, next) => {
 
 export const updateProduct = async (req, res, next) => {
   try {
-    const product = await Product.findByIdAndUpdate(
-      req.params.id,
+    const stamp = req.get("If-Unmodified-Since");
+    if (req.body.sizes && !stamp)
+      return res.status(409).json({ message: "Reload product before updating stock" });
+    const product = await Product.findOneAndUpdate(
+      { _id: req.params.id, ...(stamp ? { updatedAt: new Date(stamp) } : {}) },
       { $set: req.body },
       { returnDocument: "after", runValidators: true },
     );

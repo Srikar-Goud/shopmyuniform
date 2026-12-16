@@ -1,3 +1,4 @@
+import api from "../api/axios";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useRef, useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
@@ -9,6 +10,13 @@ export default function Navbar() {
   const { itemCount } = useCart();
   const { pathname, hash } = useLocation();
   const navigate = useNavigate();
+  const [announcement, banner] = useState("");
+  useEffect(() => {
+    api
+      .get("/announcement")
+      .then((r) => banner(r.data.message))
+      .catch(() => {});
+  }, []);
   const [open, setOpen] = useState(false);
   const [dark, setDark] = useState(document.documentElement.dataset.theme === "dark");
   function toggleTheme() {
@@ -56,6 +64,7 @@ export default function Navbar() {
         if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
       }}
     >
+      {announcement && <p className="bg-navy text-cream py-2 text-center text-sm">{announcement}</p>}
       <div className="store-width">
         <button
           ref={trigger}

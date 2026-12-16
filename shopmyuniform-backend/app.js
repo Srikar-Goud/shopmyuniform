@@ -57,6 +57,9 @@ app.get("/api/ready", async (req, res) => {
 });
 app.get("/api/health", (req, res) => res.json({ status: "ok", time: new Date().toISOString() }));
 
+import admin, { announcement } from "./routes/admin.js";
+app.use("/api/admin", admin);
+app.get("/api/announcement", announcement);
 app.use("/api/auth", authRoutes);
 app.use("/api/schools", schoolRoutes);
 app.use("/api/products", productRoutes);

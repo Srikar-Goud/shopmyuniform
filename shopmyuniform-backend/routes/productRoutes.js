@@ -1,3 +1,4 @@
+import { record } from "./admin.js";
 import { throttle } from "../services/cache.js";
 import { body, product } from "../middleware/validation.js";
 import { protect, requireAdmin } from "../middleware/auth.js";
@@ -14,7 +15,7 @@ router.get(
   listProducts,
 );
 router.get("/:id", getProduct);
-router.post("/", protect, requireAdmin, body(product), createProduct);
-router.put("/:id", protect, requireAdmin, body(product.partial()), updateProduct);
+router.post("/", protect, requireAdmin, record, body(product), createProduct);
+router.put("/:id", protect, requireAdmin, record, body(product.partial()), updateProduct);
 
 export default router;

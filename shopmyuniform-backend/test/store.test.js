@@ -252,3 +252,19 @@ test("signed payment capture is idempotent and cancellation restores stock once"
   assert.equal((await Product.findById(p.id)).sizes[0].stock, 2);
   assert.equal((await Order.findById(order._id)).payment, "Refund required");
 });
+test("admin overview, inventory and coupon changes require staff", async () => {
+  const token = async (name) =>
+    (await call("/auth/login", null, { email: name + "@example.com", password: "test-password" })).token;
+  const customer = await token("a"),
+    staff = await token("b");
+  assert.equal((await call("/admin/overview", customer)).status, 403);
+  assert.equal((await call("/admin/overview", staff)).status, 200);
+  const patch = { code: "SCHOOL", active: true, percent: 10 };
+  assert.equal((await call("/admin/coupons", customer, patch, {}, "PUT")).status, 403);
+  assert.equal((await call("/admin/coupons", staff, patch, {}, "PUT")).status, 204);
+  const p = await sku(2);
+  assert.equal(
+    (await call("/products/" + p.id, staff, { sizes: [{ label: "M", stock: 8 }] }, {}, "PUT")).status,
+    409,
+  );
+});

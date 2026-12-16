@@ -1,3 +1,4 @@
+import Admin from "./pages/Admin";
 import { useLayoutEffect } from "react";
 import { Routes, Route, useLocation, useNavigationType } from "react-router-dom";
 
@@ -30,6 +31,14 @@ export default function App() {
 
       <main key={pathname} className={direction === "POP" ? "page back" : "page"}>
         <Routes>
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute>
+                <Admin />
+              </ProtectedRoute>
+            }
+          />
           <Route path="/help/:topic" element={<Help />} />
           <Route path="/saved" element={<Saved />} />
           <Route

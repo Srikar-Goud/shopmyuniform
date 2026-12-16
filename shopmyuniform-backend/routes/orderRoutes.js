@@ -1,3 +1,4 @@
+import { record } from "./admin.js";
 import { body, shipping } from "../middleware/validation.js";
 import { throttle } from "../services/cache.js";
 import express from "express";
@@ -27,7 +28,7 @@ router.post(
   updateOrderStatus,
 );
 router.get("/:id", getOrderById);
-router.patch("/:id/status", requireAdmin, updateOrderStatus);
+router.patch("/:id/status", requireAdmin, record, updateOrderStatus);
 router.post("/:id/return", requestReturn);
 
 export default router;

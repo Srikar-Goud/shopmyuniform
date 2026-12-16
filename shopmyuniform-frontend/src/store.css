@@ -1341,3 +1341,45 @@ footer .store-width {
     display: none;
   }
 }
+.staff :is(input:not([type="checkbox"]), select, textarea) {
+  border: 1px solid rgb(var(--ink) / 0.24);
+  background: rgb(var(--surface));
+  width: 100%;
+  padding: 10px;
+  display: block;
+}
+.staff :is(summary, button, label) {
+  min-height: 44px;
+  padding: 8px 0;
+  display: block;
+  cursor: pointer;
+}
+.staff summary {
+  border-bottom: 1px solid rgb(var(--ink) / 0.18);
+  padding: 18px 0;
+  display: list-item;
+}
+.staff button {
+  padding-inline: 12px;
+}
+.staff button:disabled {
+  opacity: 0.55;
+}
+.toast-fixed {
+  position: fixed;
+  bottom: 32px;
+  left: 3%;
+  background: rgb(var(--brand));
+  color: rgb(var(--paper));
+  z-index: 80;
+}
+@media print {
+  header,
+  footer,
+  button,
+  .staff > :not(.printing),
+  .printing form,
+  [data-chat-widget] {
+    display: none !important;
+  }
+}

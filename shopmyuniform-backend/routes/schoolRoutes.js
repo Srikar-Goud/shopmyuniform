@@ -1,3 +1,4 @@
+import { record } from "./admin.js";
 import { body, school } from "../middleware/validation.js";
 import { protect, requireAdmin } from "../middleware/auth.js";
 import express from "express";
@@ -9,6 +10,6 @@ router.use(throttle("school", 240));
 
 router.get("/", listSchools);
 router.get("/:id", getSchool);
-router.post("/", protect, requireAdmin, body(school), createSchool);
+router.post("/", protect, requireAdmin, record, body(school), createSchool);
 
 export default router;
