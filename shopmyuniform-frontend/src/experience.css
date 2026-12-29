@@ -447,3 +447,10 @@
   stroke: #996811;
   stroke-width: 0.45px;
 }
+/* Start the headline reveal when the mark clears the campaign. */
+.store-header:has(.flying-brand)
+  ~ .page
+  .campaign
+  :is(.caption > *, .caption h1 span, .caption h1 em, .hero-links, .photo.current) {
+  animation-play-state: paused;
+}

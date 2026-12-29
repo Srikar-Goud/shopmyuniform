@@ -62,23 +62,30 @@ export default function ProductCard({ product }) {
           )}
         </motion.div>
         <div className="flex flex-1 flex-col gap-1.5 p-4">
-          <span className="text-xs font-medium uppercase tracking-wide text-maroon">{product.category}</span>
           <h3 className="font-display text-base font-semibold leading-snug text-navy-dark group-hover:underline">
-            {product.name}
+            {product.name.startsWith(product.school?.name + " ")
+              ? product.name.slice(product.school.name.length + 1)
+              : product.name}
           </h3>
-          <p className="text-xs text-navy-dark/60">{product.school?.name}</p>
+          <p className="text-xs text-navy-dark/80">{product.school?.name}</p>
           <div className="mt-auto flex items-center justify-between pt-2">
             <span className="font-semibold text-navy-dark">₹{product.price}</span>
             <span
               className={`badge ${inStockSizes > 0 ? "bg-green-100 text-green-800" : "bg-red-100 text-red-700"}`}
             >
-              {inStockSizes > 0 ? `${inStockSizes} sizes in stock` : "Out of stock"}
+              {inStockSizes > 0
+                ? `${inStockSizes} ${inStockSizes === 1 ? "size" : "sizes"} in stock`
+                : "Out of stock"}
             </span>
           </div>
         </div>
       </Link>
       {inStockSizes > 0 && (
-        <button className="quick" onClick={() => dialog.current.showModal()}>
+        <button
+          className="quick"
+          aria-label={"Quick add " + product.name}
+          onClick={() => dialog.current.showModal()}
+        >
           Quick add +
         </button>
       )}

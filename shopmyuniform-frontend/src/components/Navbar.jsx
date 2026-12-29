@@ -50,7 +50,7 @@ export default function Navbar() {
   const links = [
     pathname === "/hero" ? ["/", "Shop home"] : ["/hero", "Lookbook"],
     ["/saved", "Saved"],
-    ["/#categories", "Uniforms"],
+    ["/shop", "Shop"],
     ["/#accessories", "Accessories"],
     ["/#books", "Books"],
     ["/#schools", "Schools"],
@@ -95,7 +95,15 @@ export default function Navbar() {
         </Link>
         <nav ref={menu} className={open ? "expanded" : ""} onClick={() => setOpen(false)}>
           {links.map(([url, name]) => (
-            <Link key={url} to={url} aria-current={pathname + hash === url ? "page" : undefined}>
+            <Link
+              key={url}
+              to={url}
+              aria-current={
+                pathname + hash === url || (url === "/shop" && pathname.startsWith("/category/"))
+                  ? "page"
+                  : undefined
+              }
+            >
               {name}
             </Link>
           ))}
@@ -115,7 +123,7 @@ export default function Navbar() {
           )}
         </nav>
         <div className="store-actions" onClick={() => setOpen(false)}>
-          <Link to="/#search" aria-label="Search">
+          <Link to="/shop#search" aria-label="Search">
             <IconSearch />
           </Link>
           <button aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} onClick={toggleTheme}>

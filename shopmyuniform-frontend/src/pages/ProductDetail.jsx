@@ -140,8 +140,10 @@ export default function ProductDetail() {
     <article className="store-width py-10">
       <nav className="mb-6 text-sm">
         <Link to="/">Home</Link> /{" "}
-        <Link to={"/?category=" + encodeURIComponent(product.category)}>{product.category}</Link> /{" "}
-        {product.name}
+        <Link to={"/category/" + product.category.toLowerCase().replaceAll(" ", "-")}>
+          {product.category}
+        </Link>{" "}
+        / {product.name}
       </nav>
       <div className="grid gap-10 md:grid-cols-2">
         <section>

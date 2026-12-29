@@ -1,10 +1,12 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { topics } from "../src/pages/topics.mjs";
 import { loadEnv } from "vite";
 const env = loadEnv("production", process.cwd(), "VITE_");
-const host = new URL(env.VITE_SITE_URL || "https://shopmyuniform1.vercel.app")
-  .origin;
+const host = new URL(env.VITE_SITE_URL || "https://shopmyuniform1.vercel.app").origin;
 const api = env.VITE_API_URL;
 const base = await readFile("dist/index.html", "utf8");
+// Non-public routes should never flash the home campaign while React starts.
+await writeFile("dist/app.html", base.replace("</head>", '<meta name="robots" content="noindex"></head>'));
 const escape = (value) =>
   String(value)
     .replaceAll("&", "&amp;")
@@ -29,19 +31,14 @@ const slug = (c) => "/category/" + c.toLowerCase().replaceAll(" ", "-");
 if (api) {
   try {
     let cursor = "";
-    const signal = AbortSignal.timeout(20000);
+    const signal = AbortSignal.timeout(50000);
     do {
-      const response = await fetch(
-        api + "/products?limit=100&cursor=" + encodeURIComponent(cursor),
-        {
-          signal,
-        },
-      );
+      const response = await fetch(api + "/products?limit=100&cursor=" + encodeURIComponent(cursor), {
+        signal,
+      });
       if (!response.ok) throw new Error("Catalog unavailable");
       const data = await response.json();
-      products.push(
-        ...data.products.filter((p) => /^[a-f0-9]{24}$/.test(p._id)),
-      );
+      products.push(...data.products.filter((p) => /^[a-f0-9]{24}$/.test(p._id)));
       cursor = data.nextCursor;
     } while (cursor && products.length < 10000);
   } catch {
@@ -50,16 +47,30 @@ if (api) {
     );
   }
 }
-async function page(path, name, description, content, product) {
+// Public, read-only hints for the interval before live prices and stock arrive.
+await writeFile(
+  "dist/catalog-preview.json",
+  JSON.stringify(
+    products.slice(0, 500).map(({ _id, name, category, school, colour, images }) => ({
+      _id,
+      name,
+      category,
+      school: school && { _id: school._id, name: school.name },
+      colour,
+      images: images
+        ?.filter((url) => url.startsWith("https://") && !url.includes("placehold.co"))
+        .slice(0, 1),
+    })),
+  ),
+);
+async function page(path, name, description, content, product, cover) {
   const url = host + path;
   const title = escape(name + " · ShopMyUniform");
   const desc = escape(description.slice(0, 160));
   const uploaded = product?.images?.find((i) => i.startsWith("/media/"));
   const photo = uploaded
     ? api + uploaded
-    : product?.images?.find(
-        (i) => i.startsWith("https://") && !i.includes("placehold.co"),
-      );
+    : product?.images?.find((i) => i.startsWith("https://") && !i.includes("placehold.co"));
   const json = product
     ? JSON.stringify({
         "@context": "https://schema.org",
@@ -74,8 +85,7 @@ async function page(path, name, description, content, product) {
           priceCurrency: "INR",
           price: product.price,
           availability:
-            "https://schema.org/" +
-            (product.sizes.some((s) => s.stock > 0) ? "InStock" : "OutOfStock"),
+            "https://schema.org/" + (product.sizes.some((s) => s.stock > 0) ? "InStock" : "OutOfStock"),
         },
       }).replaceAll("<", "\\u003c")
     : "";
@@ -93,7 +103,7 @@ async function page(path, name, description, content, product) {
     '"><meta property="og:url" content="' +
     url +
     '"><meta property="og:image" content="' +
-    escape(photo || host + "/academy.webp") +
+    escape(photo || host + (cover || "/academy.webp")) +
     '">' +
     (json ? '<script type="application/ld+json">' + json + "</script>" : "");
   const hero =
@@ -112,33 +122,29 @@ async function page(path, name, description, content, product) {
   await writeFile(
     folder + "/index.html",
     base
-      .replace("<title>ShopMyUniform</title>", () => head)
       .replace(
-        '<div id="root"></div>',
-        () => '<div id="root">' + fallback + "</div>",
-      ),
+        "</head>",
+        () =>
+          (path === "/"
+            ? '<link rel="preload" as="image" href="/academy.webp" imagesrcset="/academy-small.webp 820w, /academy.webp 1922w" imagesizes="100vw" fetchpriority="high"/>'
+            : path === "/hero"
+              ? '<link rel="preload" as="image" href="/school-morning.webp" fetchpriority="high">'
+              : "") + "</head>",
+      )
+      .replace("<title>ShopMyUniform</title>", () => head)
+      .replace('<div id="root"></div>', () => '<div id="root">' + fallback + "</div>"),
   );
   pages.push(url);
 }
 const cards = (items) =>
   items
-    .map(
-      (p) =>
-        '<p><a href="/products/' +
-        p._id +
-        '">' +
-        escape(p.name) +
-        " · ₹" +
-        p.price +
-        "</a></p>",
-    )
+    .map((p) => '<p><a href="/products/' + p._id + '">' + escape(p.name) + " · ₹" + p.price + "</a></p>")
     .join("");
 await page(
   "/",
   "Schoolwear, redefined",
   "Find uniforms, sportswear, shoes and accessories by school. Explore size guides and shop school essentials.",
-  categories.map((c) => '<a href="' + slug(c) + '">' + c + "</a> ").join("") +
-    cards(products.slice(0, 12)),
+  categories.map((c) => '<a href="' + slug(c) + '">' + c + "</a> ").join("") + cards(products.slice(0, 12)),
 );
 await page(
   "/hero",
@@ -146,6 +152,22 @@ await page(
   "Explore everyday uniforms, PE kits and blazers.",
   '<a href="/">Shop uniforms</a>',
 );
+await page(
+  "/shop",
+  "Shop uniforms",
+  "Browse school uniforms and accessories by campus, category, price and size.",
+  cards(products.slice(0, 12)),
+);
+for (const [topic, [title, image, lead, sections]] of Object.entries(topics)) {
+  await page(
+    "/help/" + topic,
+    title,
+    lead,
+    sections.map(([label, copy]) => "<h2>" + escape(label) + "</h2><p>" + escape(copy) + "</p>").join(""),
+    null,
+    "/" + image + ".webp",
+  );
+}
 for (const c of categories)
   await page(
     slug(c),
@@ -158,13 +180,7 @@ for (const p of products)
     "/products/" + p._id,
     p.name,
     p.description || p.name,
-    "<p>₹" +
-      p.price +
-      '</p><a href="' +
-      slug(p.category) +
-      '">' +
-      escape(p.category) +
-      "</a>",
+    "<p>₹" + p.price + '</p><a href="' + slug(p.category) + '">' + escape(p.category) + "</a>",
     p,
   );
 await writeFile(

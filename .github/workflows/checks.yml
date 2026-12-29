@@ -6,11 +6,21 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 12
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Lint application source
+        run: |
+          npm ci --ignore-scripts
+          npm run lint
       - name: Start disposable MongoDB replica set
         run: |
           docker run -d --name mongo -p 127.0.0.1:27017:27017 mongo:7 --replSet rs0 --bind_ip_all
@@ -22,6 +32,8 @@ jobs:
       - name: API integration tests and audit
         working-directory: shopmyuniform-backend
         env:
+          NODE_ENV: test
+          REDIS_URL: redis://127.0.0.1:6379
           TEST_MONGO_URI: mongodb://127.0.0.1:27017/?replicaSet=rs0
         run: |
           npm ci
@@ -32,4 +44,5 @@ jobs:
         run: |
           npm ci
           npm run build
+          node scripts/check-build.mjs
           npm audit --audit-level=high

@@ -30,7 +30,8 @@ export function StoreMotion() {
   }, [reduced, pathname]);
   useLayoutEffect(() => {
     if (reduced || !["/", "/hero"].includes(pathname) || !Element.prototype.animate) return;
-    const key = "shirt-intro:" + pathname;
+    if (window.location.hash || window.location.search) return;
+    const key = "shirt-intro:v2";
     try {
       if (sessionStorage.getItem(key)) return;
     } catch {
