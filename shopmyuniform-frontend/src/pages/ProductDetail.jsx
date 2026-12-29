@@ -181,6 +181,25 @@ export default function ProductDetail() {
           <h1 className="font-display text-4xl">{product.name}</h1>
           <p className="text-xl">₹{product.price}</p>
           <p>{product.description}</p>
+          {(!product.images?.[0] || product.images[0].startsWith("https://placehold.co/")) && (
+            <p className="text-sm">
+              Illustration only. Check the current colour, cut and crest with your school before ordering.
+            </p>
+          )}
+          {product.school?.name === "Hyderabad Public School" &&
+            ["Shirt", "Trousers", "Sweater"].includes(product.category) && (
+              <p className="border-l-2 border-current pl-4">
+                The Begumpet uniform guide lists different colours for this item.{" "}
+                <a
+                  className="underline"
+                  href="https://www.hpsbegumpet.org.in/school-uniform-details/"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Check school guidance ↗
+                </a>
+              </p>
+            )}
           <div className="flex justify-between items-center">
             <strong>Size</strong>
             <Guide product={product} />

@@ -1,0 +1,142 @@
+[
+  {
+    "id": "hps",
+    "name": "Hyderabad Public School",
+    "area": "Begumpet",
+    "url": "https://hpsbegumpet.org.in",
+    "photo": "https://www.hpsbegumpet.org.in/wp-content/uploads/2019/01/Homepage-Infrastructure.jpg"
+  },
+  {
+    "id": "dps",
+    "name": "Delhi Public School",
+    "area": "Nacharam",
+    "url": "https://www.dpsnacharam.in",
+    "photo": "https://www.dpsmahendrahills.in/assets/images/branches/infra1.jpg"
+  },
+  {
+    "id": "dav",
+    "name": "DAV Public School",
+    "area": "Safilguda",
+    "url": "https://www.davsafilguda.edu.in",
+    "photo": "https://www.davsafilguda.edu.in/File/5660/Message_1e6ae6b5-2433-41e5-9620-2ecdac08b212_s.jpeg"
+  },
+  {
+    "id": "meridian",
+    "name": "Meridian School",
+    "area": "Madhapur",
+    "url": "https://meridianschool.in/",
+    "photo": "https://meridianschool.in/Images/school/campus-madhapur.jpg?v=2.0"
+  },
+  {
+    "id": "kv",
+    "name": "Kendriya Vidyalaya",
+    "area": "Picket",
+    "url": "https://picket.kvs.ac.in",
+    "photo": "https://cdnbbsr.s3waas.gov.in/s3kv016c470762cc8b3e06d8344e0ab050/uploads/2026/01/2026012690.jpg"
+  },
+  {
+    "id": "bhavan",
+    "name": "Bharatiya Vidya Bhavan",
+    "area": "Jubilee Hills",
+    "url": "https://www.bvbpsjh.com",
+    "photo": "https://bvbpsjh.org/wp-content/uploads/2024/07/WhatsApp-Image-2024-07-27-at-14.23.25-1.jpeg"
+  },
+  {
+    "id": "army",
+    "name": "Army Public School",
+    "area": "Bolarum",
+    "url": "https://apsbolarum.edu.in",
+    "photo": "https://www.apsbolarum.edu.in/public/assets/images/banner15.jpg"
+  },
+  {
+    "id": "chirec",
+    "name": "CHIREC International School",
+    "area": "Kondapur",
+    "url": "https://chirec.ac.in",
+    "photo": "https://www.chirec.ac.in/wp-content/uploads/sites/27/2025/10/chirec-hmp-spirit.jpg"
+  },
+  {
+    "id": "jhps",
+    "name": "Jubilee Hills Public School",
+    "area": "Jubilee Hills",
+    "url": "https://www.jhpublicschool.com",
+    "photo": "https://www.jhpublicschool.com/wp-content/uploads/2023/07/schoolbuld-JHPS.jpg"
+  },
+  {
+    "id": "ram",
+    "name": "Hyderabad Public School",
+    "area": "Ramanthapur",
+    "url": "https://www.hpsramanthapur.org",
+    "photo": "https://hpsramanthapur.org/wp-content/uploads/2025/12/DSC_0495-scaled.jpg"
+  },
+  {
+    "id": "sancta",
+    "name": "Sancta Maria International School",
+    "area": "Serilingampally",
+    "url": "https://www.sanctamaria.in",
+    "photo": "https://www.sanctamaria.in/IN%20-%20Sancta%20Maria%20International%20School/Facilities/12823/image-thumb__12823__w1920/IMG_3417%20%281%29.98a568a0.webp"
+  },
+  {
+    "id": "rockwell",
+    "name": "Rockwell International School",
+    "area": "Kokapet",
+    "url": "https://www.rockwellinternationalschool.com",
+    "photo": "https://rockwellinternationalschool.com/wp-content/uploads/2016/10/IMG_6958.jpg"
+  },
+  {
+    "id": "suchitra",
+    "name": "Suchitra International School",
+    "area": "Suchitra Junction",
+    "url": "https://www.suchitra.in",
+    "photo": "https://suchitra.in/wp-content/uploads/2024/02/SAInfra_5-min.webp"
+  },
+  {
+    "id": "sarathi",
+    "name": "Sarathi School",
+    "area": "Habsiguda",
+    "url": "https://www.sarathischool.org",
+    "photo": "https://sarathischool.org/wp-content/uploads/2025/09/VIK_4334-okk.jpg"
+  },
+  {
+    "id": "vidya",
+    "name": "Vidyaranya High School",
+    "area": "Saifabad",
+    "url": "https://www.vidyaranyaschool.com",
+    "photo": "https://www.vidyaranyaschool.com/images/new_bldg.jpg"
+  },
+  {
+    "id": "bhel",
+    "name": "Bharatiya Vidya Bhavan’s Public School",
+    "area": "BHEL Township",
+    "url": "https://www.bhavansbhelhyd.com",
+    "photo": "https://www.bhavansbhelhyd.com/images/banner10.jpg"
+  },
+  {
+    "id": "banjara",
+    "name": "Meridian School",
+    "area": "Banjara Hills",
+    "url": "https://meridianschool.in/",
+    "photo": "https://meridianschool.in/Images/school/campus-banjara-hills.jpg?v=2.0"
+  },
+  {
+    "id": "kukat",
+    "name": "Meridian School",
+    "area": "Kukatpally",
+    "url": "https://meridianschool.in/",
+    "photo": "https://meridianschool.in/Images/school/campus-kukatpally.jpg?v=2.0"
+  },
+  {
+    "id": "komp",
+    "name": "Meridian School",
+    "area": "Kompally",
+    "url": "https://meridianschool.in/",
+    "photo": "https://meridianschool.in/Images/school/campus-kompally.jpg?v=2.0"
+  },
+  {
+    "id": "uppal",
+    "name": "Meridian School",
+    "area": "Uppal",
+    "url": "https://meridianschool.in/",
+    "photo": "https://meridianschool.in/Images/school/campus-uppal.jpg?v=2.0"
+  }
+]

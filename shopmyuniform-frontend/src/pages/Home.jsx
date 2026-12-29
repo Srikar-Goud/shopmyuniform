@@ -1,4 +1,5 @@
-import { Campaign, Rail, Books, SchoolFinder } from "../components/Editorial";
+import { Campaign, Rail, Books } from "../components/Editorial";
+import SchoolFinder from "../components/SchoolFinder";
 import { accessories } from "../components/ProductImage";
 import { useMemo, useEffect, useState } from "react";
 import { useLocation, useSearchParams, useParams } from "react-router-dom";
@@ -236,6 +237,10 @@ export default function Home() {
     setFilters((f) => ({
       ...f,
       school: schoolId,
+      size: "",
+      gender: "",
+      min: "",
+      max: "",
       category: "",
       q: "",
     }));

@@ -1,0 +1,327 @@
+.directory {
+  padding-block: 72px;
+  color: rgb(var(--brand));
+}
+.dir-bar,
+.campus-title,
+.credits,
+.kit-list a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.dir-bar {
+  margin-block: 12px 24px;
+  flex-wrap: wrap;
+}
+.directory h2,
+.school-sheet h2,
+.help-cover h1 {
+  font: 400 clamp(36px, 4vw, 68px)/1.06 var(--serif);
+  letter-spacing: -0.05em;
+}
+.dir-bar input[type="search"] {
+  border: 1px solid rgb(var(--brand) / 0.32);
+  border-radius: 48px;
+  background: rgb(var(--surface));
+  padding: 14px 20px;
+  width: min(100%, 360px);
+  color: inherit;
+}
+.dir-bar label,
+.dir-bar span {
+  font-size: 14px;
+}
+.dir-bar label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+}
+.dir-bar input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--gold);
+}
+.campus-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px 24px;
+}
+.campus-grid button {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  border-bottom: 1px solid rgb(var(--brand) / 0.22);
+  padding-bottom: 20px;
+}
+.campus-photo {
+  border-radius: 12px;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 1.65;
+  background: var(--tint);
+}
+.campus-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s var(--ease);
+}
+.campus-grid button:is(:hover, :focus-visible) img {
+  transform: scale(1.055);
+}
+.campus-title {
+  font: 500 clamp(22px, 1.8vw, 32px)/1.13 var(--serif);
+  letter-spacing: -0.035em;
+  margin: 18px 0 8px;
+  width: 100%;
+}
+.campus-title svg {
+  flex: none;
+  transition: transform 0.2s var(--ease);
+}
+.campus-grid button:hover svg {
+  transform: translateX(4px);
+}
+.campus-line {
+  font-size: 15px;
+  margin-bottom: 18px;
+}
+.campus-tag {
+  margin-top: auto;
+  color: var(--gold);
+  font-weight: 600;
+  font-size: 13px;
+}
+.dir-more {
+  display: block;
+  margin: 36px auto 0;
+  padding: 14px 26px;
+  border: 1px solid;
+  border-radius: 40px;
+}
+.school-sheet {
+  width: min(620px, 94vw);
+  max-height: 88dvh;
+  overscroll-behavior: contain;
+  margin: auto;
+  border-radius: 18px;
+  background: rgb(var(--paper));
+  color: rgb(var(--ink));
+}
+.school-sheet::backdrop {
+  background: #031b3199;
+}
+.school-sheet > div {
+  padding: clamp(20px, 4vw, 44px);
+}
+.school-sheet h2 {
+  font-size: 36px;
+  margin-top: 18px;
+}
+.school-sheet h3 {
+  margin-top: 24px;
+  font-weight: 700;
+}
+.school-sheet p {
+  margin: 10px 0;
+  line-height: 1.6;
+}
+.school-sheet .sheet-close {
+  float: right;
+  font-size: 26px;
+  width: 44px;
+  height: 44px;
+  border-radius: 100%;
+  background: var(--tint);
+}
+.school-sheet a,
+.help-story a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.kit-list {
+  margin-block: 20px;
+}
+.kit-list a {
+  padding: 8px 0;
+  border-bottom: 1px solid rgb(var(--brand) / 0.14);
+  text-decoration: none;
+  font-size: 14px;
+}
+.kit-list a:hover {
+  text-decoration: underline;
+}
+.kit-list strong {
+  margin-left: auto;
+}
+.kit-icon {
+  flex: none;
+  width: 52px;
+  height: 56px;
+  background: #faf9f5;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+.credits {
+  font-size: 14px;
+  margin-top: 20px;
+}
+.credits a {
+  padding-block: 12px;
+}
+@media (max-width: 950px) {
+  .campus-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 590px) {
+  .campus-grid {
+    grid-template-columns: 1fr;
+  }
+  .dir-bar {
+    gap: 10px;
+    margin-block: 14px;
+  }
+  .dir-bar span,
+  .dir-bar label {
+    font-size: 13px;
+  }
+  .directory {
+    padding-block: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .campus-grid * {
+    transition: none !important;
+  }
+}
+.help-story {
+  color: rgb(var(--ink));
+  padding-block: 42px 90px;
+}
+.help-cover {
+  background: var(--tint);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-radius: 18px;
+  overflow: hidden;
+}
+.help-cover > div {
+  padding: clamp(26px, 5vw, 86px);
+  align-self: center;
+}
+.help-cover img {
+  width: 100%;
+  height: 100%;
+  max-height: 480px;
+  object-fit: cover;
+}
+.help-cover h1 {
+  margin: 30px 0 18px;
+}
+.help-story p {
+  font-size: 17px;
+  line-height: 1.7;
+  margin: 10px 0 20px;
+}
+.help-body {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 8%;
+  margin: 56px auto 0;
+  max-width: 1050px;
+}
+.help-body section section {
+  margin-bottom: 32px;
+}
+.help-body h2 {
+  font: 500 28px/1.16 var(--serif);
+  letter-spacing: -0.035em;
+}
+.help-body aside a,
+.help-body summary {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid rgb(var(--brand) / 0.2);
+  cursor: pointer;
+  text-decoration: none;
+  font-weight: 500;
+}
+.help-body summary:after {
+  content: "+";
+  font-size: 22px;
+}
+.help-body details[open] summary:after {
+  content: "−";
+}
+.help-body aside a:hover,
+.help-body summary:hover {
+  color: var(--gold);
+}
+.help-story .btn-primary {
+  margin-top: 22px;
+  text-decoration: none;
+}
+.help-story .help-note {
+  border-left: 2px solid var(--gold);
+  padding-left: 18px;
+  font-size: 15px;
+}
+@media (max-width: 760px) {
+  .help-cover,
+  .help-body {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .help-cover img {
+    height: 210px;
+  }
+  .help-body aside {
+    margin-top: 42px;
+  }
+  .help-story {
+    padding-top: 24px;
+  }
+}
+.kit-planner {
+  margin: 18px 0;
+  border-block: 1px solid rgb(var(--brand) / 0.22);
+}
+.kit-planner summary,
+.kit-planner button {
+  padding: 14px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+.kit-planner > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 12px;
+}
+.kit-planner label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 14px;
+}
+.kit-planner input {
+  flex: none;
+  accent-color: var(--gold);
+  width: 17px;
+  height: 17px;
+}
+.kit-planner button:not(:disabled) {
+  text-decoration: underline;
+}
+.kit-planner button:disabled {
+  opacity: 0.6;
+}

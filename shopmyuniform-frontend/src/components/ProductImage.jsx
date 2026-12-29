@@ -38,6 +38,27 @@ export function AccessoryArt({ index }) {
   );
 }
 
+// Only tint the fallback illustration. Uploaded merchandise photography wins.
+function garmentFilter(product) {
+  const item = (product.colour || product.name.replace(product.school?.name || "", "")).toLowerCase();
+  const shade = item.match(/\b(white|grey|gray|maroon|navy|black|blue|red|green)\b/)?.[1];
+  const colour =
+    shade ||
+    (product.school?.name === "Army Public School"
+      ? { Shirt: "white", Skirt: "grey", Trousers: "grey" }[product.category]
+      : null);
+  if (product.category === "Shirt" && colour === "white")
+    return "grayscale(1) brightness(1.16) contrast(.84)";
+  if (colour === "black") return "grayscale(1) brightness(.85)";
+  if (colour === "grey" || colour === "gray") return "grayscale(1) brightness(2.15)";
+  if (product.category === "Tie") {
+    if (colour === "blue") return "hue-rotate(62deg)";
+    if (colour === "red" || colour === "maroon") return "hue-rotate(-150deg) saturate(1.5)";
+  }
+  if (product.category === "Blazer" && colour === "maroon") return "hue-rotate(118deg) saturate(2)";
+  if (product.category === "Sweater" && colour === "navy") return "hue-rotate(-115deg) saturate(.7)";
+  if (product.category === "Skirt" && colour === "navy") return "hue-rotate(75deg) saturate(.65)";
+}
 export default function ProductImage({ product }) {
   const [failed, setFailed] = useState(false);
   const url = product.images?.[0];
@@ -67,6 +88,7 @@ export default function ProductImage({ product }) {
       aria-label={product.category + " category illustration"}
       className="aspect-square h-[78%] bg-no-repeat mix-blend-multiply transition-transform duration-500 group-hover:scale-105"
       style={{
+        filter: garmentFilter(product),
         backgroundImage: "url(/categories.webp)",
         backgroundSize: "500% 200%",
         backgroundPosition: (i % 5) * 25 + "% " + (i < 5 ? 0 : 100) + "%",

@@ -149,14 +149,7 @@
     transform var(--fast) var(--ease),
     opacity var(--fast) var(--ease);
 }
-:is(
-  .btn-primary,
-  .quick,
-  .heart,
-  .hero-links button,
-  .steps button,
-  .store-actions a
-):active {
+:is(.btn-primary, .quick, .heart, .hero-links button, .steps button, .store-actions a):active {
   transform: scale(0.95);
 }
 @media (hover: hover) {
@@ -254,13 +247,7 @@
 }
 @media (max-width: 760px) {
   .campaign .scene:after {
-    background: linear-gradient(
-      0deg,
-      #0d1d30 0% 29%,
-      #0d1d30ed 35%,
-      #0d1d30a3 51%,
-      transparent 73%
-    );
+    background: linear-gradient(0deg, #0d1d30 0% 29%, #0d1d30ed 35%, #0d1d30a3 51%, transparent 73%);
   }
   .campaign .stage {
     min-height: clamp(615px, 146vw, 740px);
@@ -444,4 +431,19 @@
 .store-header:has(.flying-brand) .wordmark {
   white-space: nowrap;
   flex-shrink: 0;
+}
+.brand-shirt {
+  opacity: 0;
+}
+.flying-brand .brand-crest {
+  overflow: visible;
+  flex: none;
+}
+.flying-brand .brand-shirt {
+  stroke: #c3aa76;
+  stroke-width: 0.6px;
+}
+.flying-brand .brand-tie {
+  stroke: #996811;
+  stroke-width: 0.45px;
 }

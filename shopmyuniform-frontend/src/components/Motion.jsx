@@ -29,13 +29,8 @@ export function StoreMotion() {
     };
   }, [reduced, pathname]);
   useLayoutEffect(() => {
-    if (
-      reduced ||
-      !["/", "/hero"].includes(pathname) ||
-      !Element.prototype.animate
-    )
-      return;
-    const key = "intro:" + pathname;
+    if (reduced || !["/", "/hero"].includes(pathname) || !Element.prototype.animate) return;
+    const key = "shirt-intro:" + pathname;
     try {
       if (sessionStorage.getItem(key)) return;
     } catch {
@@ -51,31 +46,48 @@ export function StoreMotion() {
     const box = brand.getBoundingClientRect();
     const scale = Math.min(2.2, (innerWidth * 0.76) / box.width);
     const center = `translate(calc(50vw - ${box.left}px - 50%), calc(50dvh - ${box.top}px - 50%)) scale(${scale})`;
-    const enter = brand.animate(
-      [
-        {
-          transform: center + " translateY(10px) scale(.85)",
-          opacity: 0,
-          easing: "cubic-bezier(.22,1,.36,1)",
-        },
-        { transform: center, opacity: 1, offset: 0.24 },
-        {
-          transform: center,
-          opacity: 1,
-          offset: 0.77,
-          easing: "cubic-bezier(.22,1,.36,1)",
-        },
-        { transform: "none", opacity: 1 },
-      ],
-      { duration: 2600 },
-    );
-    const fade = veil.animate(
-      [{ opacity: 1 }, { opacity: 1, offset: 0.77 }, { opacity: 0 }],
-      {
-        duration: 2600,
-        fill: "forwards",
-      },
-    );
+    const crest = brand.querySelector(".brand-crest");
+    const duration = 2850;
+    const smooth = "cubic-bezier(.22,1,.36,1)";
+    // Keep the crest on the viewport centre until the name needs room.
+    const solo = `translateX(${(box.width - crest.getBoundingClientRect().width) / 2}px) scale(2)`;
+    const play = (node, frames) => node.animate(frames, { duration, fill: "both" });
+    const enter = play(brand, [
+      { transform: center },
+      { transform: center, offset: 0.78, easing: smooth },
+      { transform: "none" },
+    ]);
+    const parts = [
+      play(crest, [
+        { transform: solo + " translateY(38px) scale(.65)", opacity: 0, easing: smooth },
+        { transform: solo, opacity: 1, offset: 0.21 },
+        { transform: solo, offset: 0.46, easing: smooth },
+        { transform: "none", offset: 0.68 },
+        { transform: "none" },
+      ]),
+      play(brand.querySelector(".brand-shirt"), [
+        { opacity: 1 },
+        { opacity: 1, offset: 0.44 },
+        { opacity: 0, offset: 0.58 },
+        { opacity: 0 },
+      ]),
+      play(brand.querySelector(".brand-tie"), [
+        { transform: "translateY(-90px)", opacity: 0 },
+        { transform: "translateY(-90px)", opacity: 0, offset: 0.17, easing: "ease-in" },
+        { transform: "translateY(-55px)", opacity: 1, offset: 0.23, easing: "ease-in" },
+        { transform: "translateY(3px)", offset: 0.34, easing: smooth },
+        { transform: "translateY(-1px)", offset: 0.4, easing: smooth },
+        { transform: "translateY(0)", offset: 0.46 },
+        { transform: "translateY(0)" },
+      ]),
+      play(brand.querySelector(".brand-name"), [
+        { opacity: 0, transform: "translateY(14px)" },
+        { opacity: 0, transform: "translateY(14px)", offset: 0.52, easing: smooth },
+        { opacity: 1, transform: "translateY(0)", offset: 0.71 },
+        { opacity: 1, transform: "translateY(0)" },
+      ]),
+      play(veil, [{ opacity: 1 }, { opacity: 1, offset: 0.78 }, { opacity: 0 }]),
+    ];
     const skip = () => enter.finish();
     window.addEventListener("keydown", skip);
     window.addEventListener("pointerdown", skip);
@@ -88,7 +100,7 @@ export function StoreMotion() {
       veil.remove();
       window.dispatchEvent(new Event("introend"));
       enter.cancel();
-      fade.cancel();
+      parts.forEach((part) => part.cancel());
     };
     enter.onfinish = () => {
       try {
@@ -143,10 +155,7 @@ function Drawer() {
       }}
     >
       <div className="p-6">
-        <button
-          className="float-right underline"
-          onClick={() => panel.current.close()}
-        >
+        <button className="float-right underline" onClick={() => panel.current.close()}>
           Close
         </button>
         <h2 className="font-display text-3xl mb-8">Added to cart</h2>
@@ -171,11 +180,7 @@ function Drawer() {
         <div className="flex justify-between my-6">
           <strong>Total</strong>₹{total}
         </div>
-        <Link
-          className="btn-primary w-full"
-          onClick={() => panel.current.close()}
-          to="/cart"
-        >
+        <Link className="btn-primary w-full" onClick={() => panel.current.close()} to="/cart">
           View cart
         </Link>
         <button className="w-full my-3" onClick={() => panel.current.close()}>
@@ -188,12 +193,7 @@ function Drawer() {
 export function added(source) {
   const target = document.getElementById("cart-target");
   const open = () => window.dispatchEvent(new Event("bag"));
-  if (
-    !source ||
-    !target ||
-    matchMedia("(prefers-reduced-motion:reduce)").matches
-  )
-    return open();
+  if (!source || !target || matchMedia("(prefers-reduced-motion:reduce)").matches) return open();
   const a = source.getBoundingClientRect(),
     b = target.getBoundingClientRect();
   const thumb = source.cloneNode(true);
@@ -217,12 +217,7 @@ export function added(source) {
         { opacity: 0.8, transform: "scale(1)" },
         {
           opacity: 0,
-          transform:
-            "translate(" +
-            (b.left - a.left) +
-            "px," +
-            (b.top - a.top) +
-            "px) scale(.07)",
+          transform: "translate(" + (b.left - a.left) + "px," + (b.top - a.top) + "px) scale(.07)",
         },
       ],
       { duration: 600, easing: "cubic-bezier(.22,1,.36,1)" },

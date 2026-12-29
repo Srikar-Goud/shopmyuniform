@@ -39,6 +39,12 @@ export default function Orders() {
   return (
     <div className="mx-auto max-w-3xl px-5 py-10">
       <h1 className="font-display text-3xl font-semibold text-navy">My orders</h1>
+      <p className="my-4">
+        Open an order for its status and available tracking link.{" "}
+        <Link className="underline" to="/help/shipping">
+          Shipping help
+        </Link>
+      </p>
 
       {error ? (
         <button onClick={() => load()}>Unable to load orders · Retry</button>
