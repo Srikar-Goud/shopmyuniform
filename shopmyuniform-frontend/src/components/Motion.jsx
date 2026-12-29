@@ -29,43 +29,73 @@ export function StoreMotion() {
     };
   }, [reduced, pathname]);
   useLayoutEffect(() => {
-    if (reduced || pathname !== "/" || sessionStorage.getItem("intro") || !Element.prototype.animate) return;
+    if (
+      reduced ||
+      !["/", "/hero"].includes(pathname) ||
+      !Element.prototype.animate
+    )
+      return;
+    const key = "intro:" + pathname;
+    try {
+      if (sessionStorage.getItem(key)) return;
+    } catch {
+      /* Private browsing */
+    }
     const brand = document.querySelector(".store-header .wordmark");
     if (!brand) return;
-    const box = brand.getBoundingClientRect();
-    const scale = Math.min(2.2, (innerWidth * 0.76) / box.width);
-    const center =
-      "translate(" +
-      (innerWidth / 2 - box.left - box.width / 2) +
-      "px," +
-      (innerHeight / 2 - box.top - box.height / 2) +
-      "px) scale(" +
-      scale +
-      ")";
     const veil = document.createElement("div");
     veil.className = "logo-veil";
     brand.before(veil);
+    brand.closest("header").classList.remove("away");
     brand.classList.add("flying-brand");
+    const box = brand.getBoundingClientRect();
+    const scale = Math.min(2.2, (innerWidth * 0.76) / box.width);
+    const center = `translate(calc(50vw - ${box.left}px - 50%), calc(50dvh - ${box.top}px - 50%)) scale(${scale})`;
     const enter = brand.animate(
       [
-        { transform: center, opacity: 0 },
-        { transform: center, opacity: 1, offset: 0.22 },
+        {
+          transform: center + " translateY(10px) scale(.85)",
+          opacity: 0,
+          easing: "cubic-bezier(.22,1,.36,1)",
+        },
+        { transform: center, opacity: 1, offset: 0.24 },
+        {
+          transform: center,
+          opacity: 1,
+          offset: 0.77,
+          easing: "cubic-bezier(.22,1,.36,1)",
+        },
         { transform: "none", opacity: 1 },
       ],
-      { duration: 800, easing: "cubic-bezier(.22,1,.36,1)" },
+      { duration: 2600 },
     );
-    const fade = veil.animate([{ opacity: 1 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], {
-      duration: 800,
-      fill: "forwards",
-    });
+    const fade = veil.animate(
+      [{ opacity: 1 }, { opacity: 1, offset: 0.77 }, { opacity: 0 }],
+      {
+        duration: 2600,
+        fill: "forwards",
+      },
+    );
+    const skip = () => enter.finish();
+    window.addEventListener("keydown", skip);
+    window.addEventListener("pointerdown", skip);
+    window.addEventListener("wheel", skip);
     const cleanup = () => {
+      window.removeEventListener("keydown", skip);
+      window.removeEventListener("pointerdown", skip);
+      window.removeEventListener("wheel", skip);
       brand.classList.remove("flying-brand");
       veil.remove();
+      window.dispatchEvent(new Event("introend"));
       enter.cancel();
       fade.cancel();
     };
     enter.onfinish = () => {
-      sessionStorage.setItem("intro", "1");
+      try {
+        sessionStorage.setItem(key, "1");
+      } catch {
+        /* Private browsing */
+      }
       cleanup();
     };
     return cleanup;
@@ -113,7 +143,10 @@ function Drawer() {
       }}
     >
       <div className="p-6">
-        <button className="float-right underline" onClick={() => panel.current.close()}>
+        <button
+          className="float-right underline"
+          onClick={() => panel.current.close()}
+        >
           Close
         </button>
         <h2 className="font-display text-3xl mb-8">Added to cart</h2>
@@ -138,7 +171,11 @@ function Drawer() {
         <div className="flex justify-between my-6">
           <strong>Total</strong>₹{total}
         </div>
-        <Link className="btn-primary w-full" onClick={() => panel.current.close()} to="/cart">
+        <Link
+          className="btn-primary w-full"
+          onClick={() => panel.current.close()}
+          to="/cart"
+        >
           View cart
         </Link>
         <button className="w-full my-3" onClick={() => panel.current.close()}>
@@ -151,7 +188,12 @@ function Drawer() {
 export function added(source) {
   const target = document.getElementById("cart-target");
   const open = () => window.dispatchEvent(new Event("bag"));
-  if (!source || !target || matchMedia("(prefers-reduced-motion:reduce)").matches) return open();
+  if (
+    !source ||
+    !target ||
+    matchMedia("(prefers-reduced-motion:reduce)").matches
+  )
+    return open();
   const a = source.getBoundingClientRect(),
     b = target.getBoundingClientRect();
   const thumb = source.cloneNode(true);
@@ -175,7 +217,12 @@ export function added(source) {
         { opacity: 0.8, transform: "scale(1)" },
         {
           opacity: 0,
-          transform: "translate(" + (b.left - a.left) + "px," + (b.top - a.top) + "px) scale(.07)",
+          transform:
+            "translate(" +
+            (b.left - a.left) +
+            "px," +
+            (b.top - a.top) +
+            "px) scale(.07)",
         },
       ],
       { duration: 600, easing: "cubic-bezier(.22,1,.36,1)" },

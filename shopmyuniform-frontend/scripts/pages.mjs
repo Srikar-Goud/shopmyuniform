@@ -1,7 +1,8 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { loadEnv } from "vite";
 const env = loadEnv("production", process.cwd(), "VITE_");
-const host = new URL(env.VITE_SITE_URL || "https://shopmyuniform1.vercel.app").origin;
+const host = new URL(env.VITE_SITE_URL || "https://shopmyuniform1.vercel.app")
+  .origin;
 const api = env.VITE_API_URL;
 const base = await readFile("dist/index.html", "utf8");
 const escape = (value) =>
@@ -30,12 +31,17 @@ if (api) {
     let cursor = "";
     const signal = AbortSignal.timeout(20000);
     do {
-      const response = await fetch(api + "/products?limit=100&cursor=" + encodeURIComponent(cursor), {
-        signal,
-      });
+      const response = await fetch(
+        api + "/products?limit=100&cursor=" + encodeURIComponent(cursor),
+        {
+          signal,
+        },
+      );
       if (!response.ok) throw new Error("Catalog unavailable");
       const data = await response.json();
-      products.push(...data.products.filter((p) => /^[a-f0-9]{24}$/.test(p._id)));
+      products.push(
+        ...data.products.filter((p) => /^[a-f0-9]{24}$/.test(p._id)),
+      );
       cursor = data.nextCursor;
     } while (cursor && products.length < 10000);
   } catch {
@@ -51,7 +57,9 @@ async function page(path, name, description, content, product) {
   const uploaded = product?.images?.find((i) => i.startsWith("/media/"));
   const photo = uploaded
     ? api + uploaded
-    : product?.images?.find((i) => i.startsWith("https://") && !i.includes("placehold.co"));
+    : product?.images?.find(
+        (i) => i.startsWith("https://") && !i.includes("placehold.co"),
+      );
   const json = product
     ? JSON.stringify({
         "@context": "https://schema.org",
@@ -66,7 +74,8 @@ async function page(path, name, description, content, product) {
           priceCurrency: "INR",
           price: product.price,
           availability:
-            "https://schema.org/" + (product.sizes.some((s) => s.stock > 0) ? "InStock" : "OutOfStock"),
+            "https://schema.org/" +
+            (product.sizes.some((s) => s.stock > 0) ? "InStock" : "OutOfStock"),
         },
       }).replaceAll("<", "\\u003c")
     : "";
@@ -104,19 +113,38 @@ async function page(path, name, description, content, product) {
     folder + "/index.html",
     base
       .replace("<title>ShopMyUniform</title>", () => head)
-      .replace('<div id="root"></div>', () => '<div id="root">' + fallback + "</div>"),
+      .replace(
+        '<div id="root"></div>',
+        () => '<div id="root">' + fallback + "</div>",
+      ),
   );
   pages.push(url);
 }
 const cards = (items) =>
   items
-    .map((p) => '<p><a href="/products/' + p._id + '">' + escape(p.name) + " · ₹" + p.price + "</a></p>")
+    .map(
+      (p) =>
+        '<p><a href="/products/' +
+        p._id +
+        '">' +
+        escape(p.name) +
+        " · ₹" +
+        p.price +
+        "</a></p>",
+    )
     .join("");
 await page(
   "/",
   "Schoolwear, redefined",
   "Find uniforms, sportswear, shoes and accessories by school. Explore size guides and shop school essentials.",
-  categories.map((c) => '<a href="' + slug(c) + '">' + c + "</a> ").join("") + cards(products.slice(0, 12)),
+  categories.map((c) => '<a href="' + slug(c) + '">' + c + "</a> ").join("") +
+    cards(products.slice(0, 12)),
+);
+await page(
+  "/hero",
+  "The school lookbook",
+  "Explore everyday uniforms, PE kits and blazers.",
+  '<a href="/">Shop uniforms</a>',
 );
 for (const c of categories)
   await page(
@@ -130,7 +158,13 @@ for (const p of products)
     "/products/" + p._id,
     p.name,
     p.description || p.name,
-    "<p>₹" + p.price + '</p><a href="' + slug(p.category) + '">' + escape(p.category) + "</a>",
+    "<p>₹" +
+      p.price +
+      '</p><a href="' +
+      slug(p.category) +
+      '">' +
+      escape(p.category) +
+      "</a>",
     p,
   );
 await writeFile(

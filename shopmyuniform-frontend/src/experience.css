@@ -149,7 +149,14 @@
     transform var(--fast) var(--ease),
     opacity var(--fast) var(--ease);
 }
-:is(.btn-primary, .quick, .heart, .hero-links button, .steps button, .store-actions a):active {
+:is(
+  .btn-primary,
+  .quick,
+  .heart,
+  .hero-links button,
+  .steps button,
+  .store-actions a
+):active {
   transform: scale(0.95);
 }
 @media (hover: hover) {
@@ -247,7 +254,13 @@
 }
 @media (max-width: 760px) {
   .campaign .scene:after {
-    background: linear-gradient(0deg, #0d1d30 0% 29%, #0d1d30ed 35%, #0d1d30a3 51%, transparent 73%);
+    background: linear-gradient(
+      0deg,
+      #0d1d30 0% 29%,
+      #0d1d30ed 35%,
+      #0d1d30a3 51%,
+      transparent 73%
+    );
   }
   .campaign .stage {
     min-height: clamp(615px, 146vw, 740px);
@@ -418,4 +431,17 @@
   .store-header.away {
     transform: none;
   }
+}
+
+.store-header:has(.flying-brand) .logo-veil {
+  height: 100dvh;
+  pointer-events: auto;
+}
+.store-header .flying-brand svg {
+  display: block;
+  width: 1.4em;
+}
+.store-header:has(.flying-brand) .wordmark {
+  white-space: nowrap;
+  flex-shrink: 0;
 }

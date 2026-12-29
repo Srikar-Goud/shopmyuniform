@@ -1,9 +1,15 @@
 import { lazy, Suspense } from "react";
 import { motion, MotionConfig, useReducedMotion } from "framer-motion";
 import { StoreMotion, ease } from "./components/Motion";
+const Lookbook = lazy(() => import("./pages/Lookbook"));
 const Admin = lazy(() => import("./pages/Admin"));
 import { useLayoutEffect } from "react";
-import { Routes, Route, useLocation, useNavigationType } from "react-router-dom";
+import {
+  Routes,
+  Route,
+  useLocation,
+  useNavigationType,
+} from "react-router-dom";
 
 import Navbar from "./components/Navbar";
 import ChatWidget from "./components/ChatWidget";
@@ -26,6 +32,7 @@ export default function App() {
   const { pathname, search } = useLocation();
   useLayoutEffect(() => {
     const title =
+      (pathname === "/hero" && "The school lookbook") ||
       new URLSearchParams(search).get("category") ||
       pathname.split("/").filter(Boolean).at(-1)?.replaceAll("-", " ") ||
       "Schoolwear, redefined";
@@ -36,7 +43,8 @@ export default function App() {
     const meta = document.querySelector('meta[name="description"]');
     if (meta)
       meta.content =
-        page + " — Find school uniforms, sizes, accessories and order information with ShopMyUniform.";
+        page +
+        " — Find school uniforms, sizes, accessories and order information with ShopMyUniform.";
     const canonical = document.querySelector('link[rel="canonical"]');
     if (canonical) canonical.href = new URL(pathname, location.origin).href;
     if (!pathname.startsWith("/products/"))
@@ -48,7 +56,11 @@ export default function App() {
     if (!window.location.hash) window.scrollTo({ top: 0, behavior: "instant" });
   }, [pathname]);
   return (
-    <div className="min-h-screen bg-cream">
+    <div
+      className={
+        "min-h-screen bg-cream" + (pathname === "/hero" ? " editorial" : "")
+      }
+    >
       <a className="skip" href="#content">
         Skip to content
       </a>
@@ -95,6 +107,7 @@ export default function App() {
                   </div>
                 }
               />
+              <Route path="/hero" element={<Lookbook />} />
               <Route path="/" element={<Home />} />
 
               <Route path="/recover" element={<Recover />} />
@@ -155,7 +168,7 @@ export default function App() {
 
       <Footer />
 
-      <ChatWidget />
+      {pathname !== "/hero" && <ChatWidget />}
     </div>
   );
 }

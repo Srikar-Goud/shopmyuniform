@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 // Holding arms the order. Releasing inside the button submits through native validation.
 // Keyboard, switch and single-tap users get a second explicit confirmation instead.
-export default function Hold({ total, disabled }) {
+export default function Hold({ total, disabled, action }) {
   const [phase, set] = useState("idle");
   const timer = useRef(),
     armed = useRef(false),
@@ -17,7 +17,7 @@ export default function Hold({ total, disabled }) {
   useEffect(() => () => clearTimeout(timer.current), []);
   useEffect(() => {
     cancel();
-  }, [total, disabled]);
+  }, [total, disabled, action]);
   function begin(e) {
     if (!e.isPrimary || e.button !== 0 || phase === "confirm") return;
     pointer.current = e.pointerId;
@@ -31,7 +31,12 @@ export default function Hold({ total, disabled }) {
   }
   function inside(e) {
     const r = e.currentTarget.getBoundingClientRect();
-    return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    return (
+      e.clientX >= r.left &&
+      e.clientX <= r.right &&
+      e.clientY >= r.top &&
+      e.clientY <= r.bottom
+    );
   }
   function release(e) {
     if (e.pointerId !== pointer.current) return;
@@ -39,7 +44,9 @@ export default function Hold({ total, disabled }) {
     cancel();
     if (ready && inside(e)) {
       skip.current = true;
-      e.currentTarget.form.requestSubmit(e.currentTarget.form.querySelector("[data-confirmed]"));
+      e.currentTarget.form.requestSubmit(
+        e.currentTarget.form.querySelector("[data-confirmed]"),
+      );
     }
   }
   function click(e) {
@@ -49,7 +56,9 @@ export default function Hold({ total, disabled }) {
     }
     if (phase === "confirm") {
       cancel();
-      e.currentTarget.form.requestSubmit(e.currentTarget.form.querySelector("[data-confirmed]"));
+      e.currentTarget.form.requestSubmit(
+        e.currentTarget.form.querySelector("[data-confirmed]"),
+      );
     } else {
       set("confirm");
     }
@@ -81,11 +90,15 @@ export default function Hold({ total, disabled }) {
           {disabled
             ? "Updating…"
             : phase === "confirm"
-              ? "Confirm order"
+              ? action
+                ? "Open collection"
+                : "Confirm order"
               : phase === "armed"
                 ? "Release to confirm"
-                : "Hold to place order"}{" "}
-          · ₹{total}
+                : action
+                  ? "Hold to confirm"
+                  : "Hold to place order"}{" "}
+          {action ? "· " + action : "· ₹" + total}
         </span>
       </button>
       <p className="text-center text-sm mt-2" aria-live="polite">

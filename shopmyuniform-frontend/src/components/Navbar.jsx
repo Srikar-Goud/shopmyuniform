@@ -18,7 +18,9 @@ export default function Navbar() {
       .catch(() => {});
   }, []);
   const [open, setOpen] = useState(false);
-  const [dark, setDark] = useState(document.documentElement.dataset.theme === "dark");
+  const [dark, setDark] = useState(
+    document.documentElement.dataset.theme === "dark",
+  );
   function toggleTheme() {
     const theme = dark ? "light" : "dark";
     document.documentElement.dataset.theme = theme;
@@ -41,13 +43,19 @@ export default function Navbar() {
       trigger.current.focus();
     }
     if (e.key === "Tab") {
-      const targets = [trigger.current, ...menu.current.querySelectorAll("a,button")];
-      const next = (targets.indexOf(e.target) + (e.shiftKey ? -1 : 1) + targets.length) % targets.length;
+      const targets = [
+        trigger.current,
+        ...menu.current.querySelectorAll("a,button"),
+      ];
+      const next =
+        (targets.indexOf(e.target) + (e.shiftKey ? -1 : 1) + targets.length) %
+        targets.length;
       e.preventDefault();
       targets[next].focus();
     }
   }
   const links = [
+    pathname === "/hero" ? ["/", "Shop home"] : ["/hero", "Lookbook"],
     ["/saved", "Saved"],
     ["/#categories", "Uniforms"],
     ["/#accessories", "Accessories"],
@@ -64,7 +72,11 @@ export default function Navbar() {
         if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
       }}
     >
-      {announcement && <p className="bg-navy text-cream py-2 text-center text-sm">{announcement}</p>}
+      {announcement && (
+        <p className="bg-navy text-cream py-2 text-center text-sm">
+          {announcement}
+        </p>
+      )}
       <div className="store-width">
         <button
           ref={trigger}
@@ -81,15 +93,26 @@ export default function Navbar() {
         </button>
         <Link className="wordmark" to="/" onClick={() => setOpen(false)}>
           <svg viewBox="0 0 44 48" width="40" aria-hidden="true">
-            <path fill="currentColor" d="M2 6 22 1l20 5v17q0 15-20 24Q2 38 2 23Z" />
+            <path
+              fill="currentColor"
+              d="M2 6 22 1l20 5v17q0 15-20 24Q2 38 2 23Z"
+            />
             <path fill="white" d="m9 11 8-3 5 6-6 7Zm26 0-8-3-5 6 6 7Z" />
             <path fill="#ffc548" d="m22 16 4 5-2 2 3 9-5 5-5-5 3-9-2-2Z" />
           </svg>
           ShopMyUniform
         </Link>
-        <nav ref={menu} className={open ? "expanded" : ""} onClick={() => setOpen(false)}>
+        <nav
+          ref={menu}
+          className={open ? "expanded" : ""}
+          onClick={() => setOpen(false)}
+        >
           {links.map(([url, name]) => (
-            <Link key={url} to={url} aria-current={pathname + hash === url ? "page" : undefined}>
+            <Link
+              key={url}
+              to={url}
+              aria-current={pathname + hash === url ? "page" : undefined}
+            >
               {name}
             </Link>
           ))}
@@ -112,7 +135,10 @@ export default function Navbar() {
           <Link to="/#search" aria-label="Search">
             <IconSearch />
           </Link>
-          <button aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} onClick={toggleTheme}>
+          <button
+            aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+            onClick={toggleTheme}
+          >
             <svg
               viewBox="0 0 24 24"
               key={String(dark)}
@@ -132,10 +158,17 @@ export default function Navbar() {
               )}
             </svg>
           </button>
-          <Link to={user ? "/profile" : "/login"} aria-label={user ? "My account" : "Sign in"}>
+          <Link
+            to={user ? "/profile" : "/login"}
+            aria-label={user ? "My account" : "Sign in"}
+          >
             <IconUser />
           </Link>
-          <Link id="cart-target" to="/cart" aria-label={`Cart, ${itemCount} items`}>
+          <Link
+            id="cart-target"
+            to="/cart"
+            aria-label={`Cart, ${itemCount} items`}
+          >
             <svg
               viewBox="0 0 24 24"
               fill="none"
