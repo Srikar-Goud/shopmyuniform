@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { motion, useScroll, useReducedMotion, useTransform } from "framer-motion";
 import { IconSchool } from "./Icons";
 import ProductImage, { AccessoryArt, accessories } from "./ProductImage";
 import Reveal from "./Reveal";
@@ -50,6 +51,9 @@ export function Campaign({ chooseCategory }) {
   const [paused, setPaused] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [visible, setVisible] = useState(true);
   const hero = useRef(null);
+  const reduced = useReducedMotion();
+  const { scrollY } = useScroll();
+  const headlineScale = useTransform(scrollY, [0, 380], [1, 0.78]);
   const [loaded, load] = useState([0]);
   useEffect(() => {
     load((prev) => (prev.includes(index) ? prev : [...prev, index]));
@@ -163,11 +167,11 @@ export function Campaign({ chooseCategory }) {
         <div className="message" aria-live={paused ? "polite" : "off"}>
           <div key={photo} className="caption">
             <div className="kicker">{caption}</div>
-            <h1>
+            <motion.h1 style={{ scale: reduced ? 1 : headlineScale, transformOrigin: "left center" }}>
               <span>{line}</span>
               <br />
               <em>{accent}</em>
-            </h1>
+            </motion.h1>
             <p>{description}</p>
           </div>
           <div className="hero-links">

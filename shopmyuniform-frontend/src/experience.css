@@ -454,3 +454,52 @@
   :is(.caption > *, .caption h1 span, .caption h1 em, .hero-links, .photo.current) {
   animation-play-state: paused;
 }
+
+/* The halves move independently, without resizing the header. */
+.store-header .logo-veil {
+  background: transparent;
+  overflow: hidden;
+}
+.curtain {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc(50% + 1px);
+  background:
+    linear-gradient(90deg, transparent 72%, rgb(var(--brand) / 0.035) 92%, transparent), rgb(var(--paper));
+}
+.curtain.left {
+  left: 0;
+  border-right: 1px solid #c8a7654d;
+}
+.curtain.right {
+  right: 0;
+  background-image: linear-gradient(270deg, transparent 72%, rgb(var(--brand) / 0.035) 92%, transparent);
+}
+.spread-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(#03112299, #031122);
+}
+.spread + .spread-marker + .spread {
+  box-shadow: 0 -24px 60px #06162845;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .campus-grid button,
+  .listing {
+    transition: transform var(--fast) var(--ease);
+  }
+  .campus-grid button:is(:hover, :focus-visible),
+  .catalog .listing:is(:hover, :focus-within) {
+    transform: translateY(-4px) scale(1.014);
+  }
+}
+.flying-brand::before {
+  content:"";
+  position:absolute;
+  inset:-.24em -.56em;
+  border-radius:40px;
+  background:rgb(var(--paper));
+  z-index:-1;
+}

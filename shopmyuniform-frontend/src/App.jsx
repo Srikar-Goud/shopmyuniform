@@ -85,8 +85,12 @@ export default function App() {
         <motion.main
           id="content"
           tabIndex={-1}
-          initial={reduced || pathname === "/" || pathname === "/admin" ? false : { y: 12, opacity: 0 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={
+            reduced || pathname === "/admin" || (pathname === "/" && direction === "POP")
+              ? false
+              : { x: direction === "POP" ? "-6%" : "6%", opacity: 0 }
+          }
+          animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.6, ease }}
           key={pathname}
           className={direction === "POP" ? "page back" : "page"}

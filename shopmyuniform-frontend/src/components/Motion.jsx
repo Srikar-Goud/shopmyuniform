@@ -41,6 +41,14 @@ export function StoreMotion() {
     if (!brand) return;
     const veil = document.createElement("div");
     veil.className = "logo-veil";
+    // Split the intro backdrop while the wordmark returns to its header slot.
+    const curtains = ["left", "right"].map((side) => {
+      const panel = document.createElement("span");
+      panel.className = "curtain " + side;
+      veil.append(panel);
+      return panel;
+    });
+    veil.setAttribute("aria-hidden", "true");
     brand.before(veil);
     brand.closest("header").classList.remove("away");
     brand.classList.add("flying-brand");
@@ -87,7 +95,13 @@ export function StoreMotion() {
         { opacity: 1, transform: "translateY(0)", offset: 0.71 },
         { opacity: 1, transform: "translateY(0)" },
       ]),
-      play(veil, [{ opacity: 1 }, { opacity: 1, offset: 0.78 }, { opacity: 0 }]),
+      ...curtains.map((panel, i) =>
+        play(panel, [
+          { transform: "translateX(0)" },
+          { transform: "translateX(0)", offset: 0.78, easing: smooth },
+          { transform: "translateX(" + (i ? 110 : -110) + "%)" },
+        ]),
+      ),
     ];
     const skip = () => enter.finish();
     window.addEventListener("keydown", skip);

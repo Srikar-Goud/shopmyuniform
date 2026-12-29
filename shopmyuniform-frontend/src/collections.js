@@ -1,0 +1,32 @@
+export const edits = [
+  {
+    id: "everyday",
+    label: "Everyday",
+    image: "school-morning",
+    title: "Everyday",
+    accent: "classics.",
+    category: "Shirts",
+    path: "shirt",
+    alt: "Two students walking to school in white shirts and striped ties",
+  },
+  {
+    id: "sports",
+    label: "Sports",
+    image: "campus",
+    title: "On the",
+    accent: "track.",
+    category: "PE kits",
+    path: "pe-kit",
+    alt: "Students on the track in green sports uniforms",
+  },
+  {
+    id: "academy",
+    label: "Formal",
+    image: "academy",
+    title: "Formal",
+    accent: "days.",
+    category: "Blazers",
+    path: "blazer",
+    alt: "School blazer and burgundy knitwear",
+  },
+];

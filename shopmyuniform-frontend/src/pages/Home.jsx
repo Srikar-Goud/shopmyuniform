@@ -1,4 +1,5 @@
 import { Campaign, Rail, Books } from "../components/Editorial";
+import CollectionPicker from "../components/CollectionPicker";
 import SchoolFinder from "../components/SchoolFinder";
 import ProductImage, { accessories } from "../components/ProductImage";
 import { useMemo, useEffect, useState } from "react";
@@ -339,6 +340,7 @@ export default function Home() {
               <Rail select={chooseCategory} />
             </div>
           </div>
+          <CollectionPicker />
           <SchoolFinder schools={schools} error={schoolError} chooseSchool={chooseSchool} />
           <Rail
             extras
