@@ -1,4 +1,6 @@
 import { useState, useRef } from "react";
+import { Skeleton, EmptyCart } from "../components/Placeholder";
+import Hold from "../components/Hold";
 import { useNavigate } from "react-router-dom";
 import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
@@ -6,7 +8,7 @@ import { useCart } from "../context/CartContext";
 
 export default function Checkout() {
   const { user } = useAuth();
-  const { failed, cart, total, refreshCart } = useCart();
+  const { loading, pending, failed, cart, total, refreshCart } = useCart();
   const navigate = useNavigate();
 
   const [address, setAddress] = useState({
@@ -26,6 +28,7 @@ export default function Checkout() {
 
   const placeOrder = async (e) => {
     e.preventDefault();
+    if (placing || pending || !e.nativeEvent.submitter?.hasAttribute("data-confirmed")) return;
     setPlacing(true);
     setError("");
     try {
@@ -54,6 +57,7 @@ export default function Checkout() {
     }
   };
 
+  if (loading) return <Skeleton />;
   if (failed)
     return (
       <button className="btn-primary m-10" onClick={refreshCart}>
@@ -61,7 +65,7 @@ export default function Checkout() {
       </button>
     );
   if (items.length === 0) {
-    return <p className="mx-auto max-w-2xl px-5 py-16 text-center text-navy/60">Your cart is empty.</p>;
+    return <EmptyCart />;
   }
 
   return (
@@ -159,9 +163,9 @@ export default function Checkout() {
             ))}
           </select>
         </label>
-        <button type="submit" disabled={placing} className="btn-primary w-full">
-          {placing ? "Placing order..." : `Place order · ₹${total}`}
-        </button>
+        <Hold total={total} disabled={placing || pending} />
+        <button type="submit" disabled hidden aria-hidden="true" />
+        <button type="submit" hidden data-confirmed disabled={placing} aria-hidden="true" tabIndex={-1} />
       </form>
     </div>
   );

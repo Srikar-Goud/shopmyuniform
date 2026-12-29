@@ -50,7 +50,42 @@ export function Campaign({ chooseCategory }) {
   const [paused, setPaused] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [visible, setVisible] = useState(true);
   const hero = useRef(null);
+  const [loaded, load] = useState([0]);
+  useEffect(() => {
+    load((prev) => (prev.includes(index) ? prev : [...prev, index]));
+    if (paused || !visible || navigator.connection?.saveData) return;
+    const next = (index + 1) % slides.length;
+    const timer = setTimeout(() => load((prev) => (prev.includes(next) ? prev : [...prev, next])), 7000);
+    return () => clearTimeout(timer);
+  }, [index, paused, visible]);
   const touch = useRef(null);
+  const canvas = useRef(null);
+  useEffect(() => {
+    const media = matchMedia("(prefers-reduced-motion: reduce)");
+    let dispose,
+      version = 0;
+    function sync() {
+      dispose?.();
+      dispose = null;
+      const n = ++version;
+      if (!media.matches && !navigator.connection?.saveData) {
+        import("./weave")
+          .then(({ weave }) => {
+            if (n === version) dispose = weave(canvas.current, hero.current);
+          })
+          .catch(() => {
+            /* Editorial photo remains visible. */
+          });
+      }
+    }
+    sync();
+    media.addEventListener("change", sync);
+    return () => {
+      version++;
+      dispose?.();
+      media.removeEventListener("change", sync);
+    };
+  }, []);
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
     observer.observe(hero.current);
@@ -77,6 +112,7 @@ export function Campaign({ chooseCategory }) {
   return (
     <section
       ref={hero}
+      data-slide={index}
       className="campaign"
       aria-roledescription="carousel"
       aria-label="Featured collections"
@@ -104,19 +140,25 @@ export function Campaign({ chooseCategory }) {
             aria-hidden={i !== index}
             className={"photo " + name + (i === index ? " current" : "")}
           >
-            <img
-              src={
-                { academy: "/academy.webp", sports: "/campus.webp", everyday: "/school-morning.webp" }[name]
-              }
-              width="1536"
-              height="1024"
-              loading={i === 0 ? "eager" : "lazy"}
-              alt={alt}
-              fetchPriority={i === 0 ? "high" : "low"}
-            />
+            {(loaded.includes(i) || index === i) && (
+              <img
+                src={
+                  { academy: "/academy.webp", sports: "/campus.webp", everyday: "/school-morning.webp" }[name]
+                }
+                srcSet={name === "academy" ? "/academy-small.webp 820w, /academy.webp 1922w" : undefined}
+                sizes="100vw"
+                decoding="async"
+                width={name === "academy" ? 1922 : name === "sports" ? 1254 : 1536}
+                height={name === "academy" ? 818 : name === "sports" ? 1254 : 1024}
+                loading={i === 0 ? "eager" : "lazy"}
+                alt={alt}
+                fetchPriority={index === i ? "high" : "low"}
+              />
+            )}
           </div>
         ))}
       </div>
+      <canvas className="weave" aria-hidden="true" ref={canvas} />
       <div className="store-width stage">
         <div className="message" aria-live={paused ? "polite" : "off"}>
           <div key={photo} className="caption">
@@ -139,6 +181,29 @@ export function Campaign({ chooseCategory }) {
           </div>
         </div>
         <div className="playback">
+          <div className="collection-stack" role="group" aria-label="Choose collection">
+            {slides.map(([key, caption], i) => (
+              <button
+                key={key}
+                style={{ "--rank": (i - index + 3) % 3, "--turn": (i - 1) * 6 + "deg" }}
+                aria-label={caption}
+                aria-pressed={i === index}
+                onClick={() => {
+                  setPaused(true);
+                  setIndex(i);
+                }}
+              >
+                <img
+                  width="72"
+                  height="90"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  src={"/" + key + "-preview.webp"}
+                />
+              </button>
+            ))}
+          </div>
           <div className="count">
             0{index + 1}
             <span>

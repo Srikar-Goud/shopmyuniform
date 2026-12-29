@@ -1,3 +1,4 @@
+import { Skeleton } from "../components/Placeholder";
 import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { added } from "../components/Motion";
@@ -110,7 +111,7 @@ export default function ProductDetail() {
             </Link>
           </p>
         ) : (
-          "Loading..."
+          <Skeleton detail />
         )}
       </div>
     );
@@ -161,7 +162,15 @@ export default function ProductDetail() {
           {product.images?.length > 1 &&
             product.images.map((src, i) => (
               <button key={src} aria-pressed={image === i} className="p-1 w-20 h-24" onClick={() => show(i)}>
-                <img src={imageUrl(src)} alt={"View " + (i + 1)} className="object-cover h-full" />
+                <img
+                  loading="lazy"
+                  decoding="async"
+                  width="80"
+                  height="96"
+                  src={imageUrl(src)}
+                  alt={"View " + (i + 1)}
+                  className="object-cover h-full"
+                />
               </button>
             ))}
         </section>

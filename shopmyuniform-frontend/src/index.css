@@ -177,7 +177,7 @@ dialog::backdrop {
   .buy {
     position: sticky;
     bottom: 0;
-    background: var(--paper, #fffdf8);
+    background: rgb(var(--paper));
     padding: 8px;
     z-index: 5;
   }

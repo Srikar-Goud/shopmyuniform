@@ -50,7 +50,15 @@ export default function ProductCard({ product }) {
         >
           <ProductImage product={product} />
           {product.images?.length > 1 && (
-            <img className="alternate" src={imageUrl(product.images[1])} alt="" loading="lazy" />
+            <img
+              width="480"
+              height="600"
+              decoding="async"
+              className="alternate"
+              src={imageUrl(product.images[1])}
+              alt=""
+              loading="lazy"
+            />
           )}
         </motion.div>
         <div className="flex flex-1 flex-col gap-1.5 p-4">

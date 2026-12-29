@@ -1,3 +1,4 @@
+import { Skeleton } from "../components/Placeholder";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../api/axios";
@@ -42,7 +43,7 @@ export default function Orders() {
       {error ? (
         <button onClick={() => load()}>Unable to load orders · Retry</button>
       ) : orders === null ? (
-        <p className="mt-8 text-navy/50">Loading...</p>
+        <Skeleton />
       ) : orders.length === 0 ? (
         <div className="mt-10 rounded-lg border border-dashed border-navy/20 py-16 text-center">
           <p className="text-navy/60">No orders yet.</p>

@@ -24,18 +24,20 @@ export default function Footer() {
   return (
     <footer>
       <div className="store-width">
-        <div className="foot-grid">
-          {Object.entries(groups).map(([title, links]) => (
-            <section key={title}>
-              <h2>{title}</h2>
-              {Object.entries(links).map(([label, to]) => (
-                <Link key={to} to={to.startsWith("/") ? to : "/help/" + to}>
-                  {label}
-                </Link>
-              ))}
-            </section>
-          ))}
-        </div>
+        <Reveal>
+          <div className="foot-grid">
+            {Object.entries(groups).map(([title, links]) => (
+              <section key={title}>
+                <h2>{title}</h2>
+                {Object.entries(links).map(([label, to]) => (
+                  <Link key={to} to={to.startsWith("/") ? to : "/help/" + to}>
+                    {label}
+                  </Link>
+                ))}
+              </section>
+            ))}
+          </div>
+        </Reveal>
         <Reveal>
           <Link to="/" className="signature">
             ShopMyUniform

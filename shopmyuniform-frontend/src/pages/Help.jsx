@@ -8,15 +8,21 @@ export function Saved() {
   const { user } = useAuth(),
     [rows, set] = useState(null);
   useEffect(() => {
-    const load = () =>
-      Promise.all(
-        saved(savedKey(user)).map((id) =>
-          api
-            .get("/products/" + id)
-            .then((r) => r.data.product)
-            .catch(() => null),
-        ),
-      ).then(set);
+    let version = 0;
+    const load = async () => {
+      const n = ++version,
+        ids = saved(savedKey(user)),
+        chunks = [];
+      for (let i = 0; i < ids.length; i += 50)
+        chunks.push(api.get("/products/batch", { params: { ids: ids.slice(i, i + 50).join(",") } }));
+      try {
+        const rows = (await Promise.all(chunks)).flatMap((r) => r.data.products);
+        const byId = new Map(rows.map((p) => [p._id, p]));
+        if (version === n) set(ids.map((id) => byId.get(id)));
+      } catch {
+        if (version === n) set(ids.map(() => null));
+      }
+    };
     load();
     window.addEventListener("saved", load);
     return () => window.removeEventListener("saved", load);

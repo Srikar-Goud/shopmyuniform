@@ -259,8 +259,12 @@ export default function Home() {
 
   return (
     <div className="store">
-      <Campaign chooseCategory={chooseCategory} />
-      <Rail select={chooseCategory} />
+      <div className="panel-pair">
+        <Campaign chooseCategory={chooseCategory} />
+        <div className="collection-panel">
+          <Rail select={chooseCategory} />
+        </div>
+      </div>
       <SchoolFinder schools={schools} error={schoolError} chooseSchool={chooseSchool} />
       <Rail
         extras

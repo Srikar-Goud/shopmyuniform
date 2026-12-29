@@ -46,6 +46,7 @@ export default function ProductImage({ product }) {
       <img
         width="480"
         height="600"
+        decoding="async"
         loading="lazy"
         src={imageUrl(url)}
         alt={product.name}

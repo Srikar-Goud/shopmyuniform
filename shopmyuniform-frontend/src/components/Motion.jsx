@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useLayoutEffect } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { useLocation, Link } from "react-router-dom";
 import { useCart } from "../context/CartContext";
@@ -7,7 +7,7 @@ export const ease = [0.22, 1, 0.36, 1];
 export function StoreMotion() {
   const reduced = useReducedMotion(),
     { pathname } = useLocation();
-  const [intro, set] = useState(false);
+
   useEffect(() => {
     if (reduced || pathname.startsWith("/admin")) return;
     let scroll,
@@ -28,16 +28,48 @@ export function StoreMotion() {
       scroll?.destroy();
     };
   }, [reduced, pathname]);
-  useEffect(() => {
-    if (!reduced && pathname === "/" && !sessionStorage.getItem("intro")) {
-      set(true);
-      const id = setTimeout(() => {
-        sessionStorage.setItem("intro", "1");
-        set(false);
-      }, 800);
-      return () => clearTimeout(id);
-    }
-  }, [reduced, pathname]);
+  useLayoutEffect(() => {
+    if (reduced || pathname !== "/" || sessionStorage.getItem("intro") || !Element.prototype.animate) return;
+    const brand = document.querySelector(".store-header .wordmark");
+    if (!brand) return;
+    const box = brand.getBoundingClientRect();
+    const scale = Math.min(2.2, (innerWidth * 0.76) / box.width);
+    const center =
+      "translate(" +
+      (innerWidth / 2 - box.left - box.width / 2) +
+      "px," +
+      (innerHeight / 2 - box.top - box.height / 2) +
+      "px) scale(" +
+      scale +
+      ")";
+    const veil = document.createElement("div");
+    veil.className = "logo-veil";
+    brand.before(veil);
+    brand.classList.add("flying-brand");
+    const enter = brand.animate(
+      [
+        { transform: center, opacity: 0 },
+        { transform: center, opacity: 1, offset: 0.22 },
+        { transform: "none", opacity: 1 },
+      ],
+      { duration: 800, easing: "cubic-bezier(.22,1,.36,1)" },
+    );
+    const fade = veil.animate([{ opacity: 1 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], {
+      duration: 800,
+      fill: "forwards",
+    });
+    const cleanup = () => {
+      brand.classList.remove("flying-brand");
+      veil.remove();
+      enter.cancel();
+      fade.cancel();
+    };
+    enter.onfinish = () => {
+      sessionStorage.setItem("intro", "1");
+      cleanup();
+    };
+    return cleanup;
+  }, [pathname, reduced]);
   useEffect(() => {
     const header = document.querySelector(".store-header");
     let previous = scrollY;
@@ -55,11 +87,6 @@ export function StoreMotion() {
   }, []);
   return (
     <>
-      {intro && pathname === "/" && (
-        <div aria-hidden className="intro">
-          <span>ShopMyUniform</span>
-        </div>
-      )}
       <Drawer />
     </>
   );

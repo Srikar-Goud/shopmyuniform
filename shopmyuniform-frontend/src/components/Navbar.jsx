@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useRef, useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
-import { IconSearch, IconUser, IconClose } from "./Icons";
+import { IconSearch, IconUser } from "./Icons";
 
 export default function Navbar() {
   const { user, logout } = useAuth();
@@ -73,13 +73,11 @@ export default function Navbar() {
           aria-expanded={open}
           onClick={() => setOpen(!open)}
         >
-          {open ? (
-            <IconClose />
-          ) : (
-            <svg viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-              <path d="M2 5h20M2 12h20M2 19h20" />
-            </svg>
-          )}
+          <span className="morph" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
         </button>
         <Link className="wordmark" to="/" onClick={() => setOpen(false)}>
           <svg viewBox="0 0 44 48" width="40" aria-hidden="true">

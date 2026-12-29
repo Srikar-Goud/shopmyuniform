@@ -1,10 +1,12 @@
 import { useState } from "react";
 import ProductImage from "../components/ProductImage";
-import { Link, useNavigate } from "react-router-dom";
+import { Skeleton, EmptyCart } from "../components/Placeholder";
+import { useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 
 export default function Cart() {
-  const { failed, applyCoupon, cart, updateItem, removeItem, total, refreshCart } = useCart();
+  const { loading, pending, failed, applyCoupon, cart, updateItem, removeItem, total, refreshCart } =
+    useCart();
   const navigate = useNavigate();
   const [error, setError] = useState("");
   async function change(operation) {
@@ -17,6 +19,7 @@ export default function Cart() {
     }
   }
 
+  if (loading) return <Skeleton />;
   if (failed)
     return (
       <button className="btn-primary m-10" onClick={refreshCart}>
@@ -35,14 +38,9 @@ export default function Cart() {
       )}
 
       {items.length === 0 ? (
-        <div className="mt-10 rounded-lg border border-dashed border-navy/20 py-16 text-center">
-          <p className="text-navy/60">Your cart is empty.</p>
-          <Link to="/" className="btn-primary mt-4 inline-flex">
-            Browse products
-          </Link>
-        </div>
+        <EmptyCart />
       ) : (
-        <>
+        <fieldset className="min-w-0" disabled={pending} aria-busy={pending}>
           <div className="mt-8 divide-y divide-navy/10 rounded-lg border border-navy/10 bg-white">
             {items.map((item) => (
               <div key={item._id} className="flex flex-wrap items-center gap-4 p-4">
@@ -137,13 +135,15 @@ export default function Cart() {
           )}
           <div className="mt-6 flex items-center justify-between rounded-lg bg-navy/5 px-5 py-4">
             <span className="font-medium text-navy">Total</span>
-            <span className="font-display text-xl font-semibold text-navy">₹{total}</span>
+            <span className="font-display text-xl font-semibold text-navy">
+              {pending ? "Updating…" : "₹" + total}
+            </span>
           </div>
 
           <button onClick={() => navigate("/checkout")} className="btn-primary mt-6 w-full">
             Proceed to checkout
           </button>
-        </>
+        </fieldset>
       )}
     </div>
   );

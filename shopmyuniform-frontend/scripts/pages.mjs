@@ -88,7 +88,7 @@ async function page(path, name, description, content, product) {
     '">' +
     (json ? '<script type="application/ld+json">' + json + "</script>" : "");
   const hero =
-    '<div class="store-header"><div class="store-width"><a class="wordmark" href="/">ShopMyUniform</a></div></div><section class="campaign"><div class="scene"><div class="photo current"><img width="1536" height="1024" src="/academy.webp" alt="Students wearing school uniforms" fetchpriority="high"></div></div><div class="store-width stage"><div class="message"><div class="kicker">The school collection</div><h1>Schoolwear,<br><em>redefined.</em></h1><p>Premium uniforms and everyday essentials, tailored to your school.</p></div></div></section>';
+    '<div class="store-header"><div class="store-width"><a class="wordmark" href="/">ShopMyUniform</a></div></div><section class="campaign"><div class="scene"><div class="photo current"><img width="1536" height="1024" src="/academy.webp" srcset="/academy-small.webp 820w, /academy.webp 1922w" sizes="100vw" alt="Students wearing school uniforms" fetchpriority="high"></div></div><div class="store-width stage"><div class="message"><div class="kicker">The school collection</div><h1>Schoolwear,<br><em>redefined.</em></h1><p>Premium uniforms and everyday essentials, tailored to your school.</p></div></div></section>';
   const fallback =
     (path === "/" ? hero : "") +
     '<main class="store-width py-10"><a href="/">ShopMyUniform</a><h1 class="font-display text-4xl">' +
