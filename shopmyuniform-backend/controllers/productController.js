@@ -1,7 +1,8 @@
+import { readCatalog, invalidateCatalog } from "../services/cache.js";
 import { after, cursorFor } from "../utils/cursor.js";
 import Product from "../models/Product.js";
 
-// Only identical public reads that overlap in time share work. No stock snapshots persist.
+// Coalesce identical page fills. Checkout and product detail always read MongoDB.
 const pending = new Map();
 async function fetchPage(filter, page, limit, cursor, sort) {
   const query = Product.find({ ...filter, ...after(cursor) })
@@ -63,10 +64,13 @@ export const listProducts = async (req, res, next) => {
     if (!pending.has(key)) {
       pending.set(
         key,
-        fetchPage(filter, Number(page), Number(limit), cursor, sort).finally(() => pending.delete(key)),
+        readCatalog(key, () => fetchPage(filter, Number(page), Number(limit), cursor, sort)).finally(() =>
+          pending.delete(key),
+        ),
       );
     }
-    res.type("json").send(await pending.get(key));
+    const { json, result } = await pending.get(key);
+    res.set("X-Catalog-Cache", result).type("json").send(json);
   } catch (err) {
     next(err);
   }
@@ -87,6 +91,7 @@ export const getProduct = async (req, res, next) => {
 export const createProduct = async (req, res, next) => {
   try {
     const product = await Product.create(req.body);
+    await invalidateCatalog();
     res.status(201).json({ product });
   } catch (err) {
     next(err);
@@ -104,6 +109,7 @@ export const updateProduct = async (req, res, next) => {
       { returnDocument: "after", runValidators: true },
     );
     if (!product) return res.status(404).json({ message: "Product not found" });
+    await invalidateCatalog();
     res.json({ product });
   } catch (err) {
     next(err);

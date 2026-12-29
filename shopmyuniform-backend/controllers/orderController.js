@@ -1,3 +1,4 @@
+import { invalidateCatalog } from "../services/cache.js";
 import { after, cursorFor } from "../utils/cursor.js";
 import { randomBytes } from "node:crypto";
 import mongoose from "mongoose";
@@ -39,37 +40,50 @@ export const checkout = async (req, res, next) => {
       if (!methods().includes(method)) throw conflict("Payment method unavailable");
       if (req.body.version !== undefined && req.body.version !== cart.__v)
         throw conflict("Cart changed. Review it again.");
+      const single = cart.items.length === 1;
+      const rows = single
+        ? []
+        : await Product.find({ _id: { $in: cart.items.map((i) => i.product) }, isActive: true })
+            .select("name colour price")
+            .session(session)
+            .lean();
+      const catalog = new Map(rows.map((row) => [String(row._id), row]));
       const items = [];
+      const updates = [];
       let total = 0;
-      for (const item of cart.items) {
-        if (!Number.isSafeInteger(item.quantity) || item.quantity < 1)
-          throw conflict("Invalid cart quantity");
-        const product = await Product.findOneAndUpdate(
-          {
-            _id: item.product,
-            isActive: true,
-            sizes: { $elemMatch: { label: item.size, stock: { $gte: item.quantity } } },
-          },
-          {
-            $inc: { "sizes.$.stock": -item.quantity },
-          },
-          { session, projection: { colour: 1, name: 1, price: 1 } },
-        ).lean();
-
-        if (!product) throw conflict("An item is unavailable. Check your cart quantities.");
-        if (product.price !== item.priceAtAdd)
-          throw conflict(`Price changed for ${product.name}. Remove and re-add it.`);
+      for (const { product: id, size, quantity, priceAtAdd } of cart.items) {
+        if (!Number.isSafeInteger(quantity) || quantity < 1) throw conflict("Invalid cart quantity");
+        const filter = {
+          _id: id,
+          isActive: true,
+          price: priceAtAdd,
+          sizes: { $elemMatch: { label: size, stock: { $gte: quantity } } },
+        };
+        const update = { $inc: { "sizes.$.stock": -quantity } };
+        const product = single
+          ? await Product.findOneAndUpdate(filter, update, {
+              session,
+              projection: { name: 1, colour: 1, price: 1 },
+            }).lean()
+          : catalog.get(String(id));
+        if (!product || product.price !== priceAtAdd)
+          throw conflict("Availability or price changed. Review your cart.");
+        if (!single) updates.push({ updateOne: { filter, update } });
         items.push({
-          product: product._id,
+          product: id,
           name: product.name,
           colour: product.colour,
-          size: item.size,
-          quantity: item.quantity,
+          size,
+          quantity,
           price: product.price,
         });
-        total += Math.round(product.price * 100) * item.quantity;
+        total += Math.round(product.price * 100) * quantity;
       }
-
+      if (!single) {
+        const result = await Product.bulkWrite(updates, { session });
+        if (result.matchedCount !== updates.length)
+          throw conflict("An item is unavailable. Check your cart quantities.");
+      }
       const pricing = await quote(total, cart.coupon, session);
       if (req.body.quotedTotal !== undefined && pricing.total !== req.body.quotedTotal)
         throw conflict("Total changed. Review your cart.");
@@ -98,7 +112,10 @@ export const checkout = async (req, res, next) => {
       return { order: placed };
     });
     order.checkoutKey = undefined;
-    if (!replay) void notifyOrder(order);
+    if (!replay) {
+      await invalidateCatalog();
+      void notifyOrder(order);
+    }
     res.status(replay ? 200 : 201).json({ order });
   } catch (err) {
     next(err);
@@ -173,18 +190,19 @@ export const updateOrderStatus = async (req, res, next) => {
     await mongoose.connection.transaction(async (session) => {
       await order.save({ session });
       if (status === "Cancelled") {
-        for (const item of order.items) {
-          const result = await Product.updateOne(
-            { _id: item.product, "sizes.label": item.size },
-            { $inc: { "sizes.$.stock": item.quantity } },
-            { session },
-          );
-          if (!result.matchedCount) throw conflict("Cannot restore stock");
-        }
+        const changes = order.items.map((item) => ({
+          updateOne: {
+            filter: { _id: item.product, "sizes.label": item.size },
+            update: { $inc: { "sizes.$.stock": item.quantity } },
+          },
+        }));
+        const result = await Product.bulkWrite(changes, { session });
+        if (result.matchedCount !== changes.length) throw conflict("Cannot restore stock");
       }
     });
 
-    if (req.method !== "GET") void notifyOrder(order);
+    if (status === "Cancelled") await invalidateCatalog();
+    void notifyOrder(order);
     res.json({ order });
   } catch (err) {
     next(err);

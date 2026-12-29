@@ -16,7 +16,7 @@ export const tools = histogram("shop_tool_seconds", ["name", "outcome"]);
 export const tokens = new client.Counter({ name: "shop_ai_tokens_total", help: "Reported Gemini tokens" });
 export const cache = new client.Counter({
   name: "shop_cache_total",
-  help: "School cache lookups",
+  help: "Redis cache lookups and errors",
   labelNames: ["result"],
 });
 const pool = new client.Gauge({ name: "shop_pool_in_use", help: "Checked out MongoDB connections" });

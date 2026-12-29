@@ -14,6 +14,16 @@ router.get(
   (req, res, next) => (req.query.q ? search(req, res, next) : next()),
   listProducts,
 );
+import Product from "../models/Product.js";
+router.get("/batch", throttle("batch", 120), async (req, res) => {
+  const ids = typeof req.query.ids === "string" ? req.query.ids.split(",") : [];
+  if (!ids.length || ids.length > 50 || ids.some((id) => !/^[a-f0-9]{24}$/.test(id)))
+    return res.status(400).json({ message: "Invalid product list" });
+  const products = await Product.find({ _id: { $in: ids }, isActive: true })
+    .populate("school", "name")
+    .lean();
+  res.json({ products });
+});
 router.get("/:id", getProduct);
 router.post("/", protect, requireAdmin, record, body(product), createProduct);
 router.put("/:id", protect, requireAdmin, record, body(product.partial()), updateProduct);

@@ -3,10 +3,13 @@ import jwt from "jsonwebtoken";
 import Session from "../models/Session.js";
 
 const lifetime = 7 * 86400000;
-const secure = process.env.NODE_ENV === "production" || process.env.CLIENT_URL?.startsWith("https://");
+const secure =
+  process.env.NODE_ENV === "production" ||
+  process.env.CLIENT_URL?.split(",").some((url) => url.trim().startsWith("https://"));
 const options = {
   path: "/api/auth",
   httpOnly: true,
+  priority: "high",
   secure: Boolean(secure),
   sameSite: secure ? "none" : "lax",
 };

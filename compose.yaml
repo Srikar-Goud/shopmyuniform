@@ -1,0 +1,34 @@
+x-api: &api
+  build: ./shopmyuniform-backend
+  env_file: ./shopmyuniform-backend/.env
+  environment:
+    PORT: "5000"
+    REDIS_URL: redis://cache:6379
+    TRUST_PROXY_CIDRS: 172.29.54.2/32
+  depends_on: [cache]
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD", "node", "-e", "fetch('http://localhost:5000/api/ready').then(r=>process.exit(r.ok?0:1))"]
+    interval: 10s
+    timeout: 4s
+    retries: 5
+services:
+  cache:
+    image: redis:7-alpine
+    command: redis-server --maxmemory 128mb --maxmemory-policy allkeys-lru --appendonly no --save ""
+  api1: *api
+  api2: *api
+  proxy:
+    image: nginx:stable-alpine
+    volumes: ["./deploy/nginx.conf:/etc/nginx/nginx.conf:ro"]
+    ports: ["127.0.0.1:8080:8080"]
+    networks:
+      default:
+        ipv4_address: 172.29.54.2
+    depends_on:
+      api1: {condition: service_healthy}
+      api2: {condition: service_healthy}
+networks:
+  default:
+    ipam:
+      config: [{subnet: 172.29.54.0/24}]

@@ -1,3 +1,4 @@
+import { closeCache } from "../services/cache.js";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -56,6 +57,7 @@ before(async () => {
   url = "http://127.0.0.1:" + server.address().port + "/api";
 });
 after(async () => {
+  closeCache();
   server?.close();
   if (mongoose.connection.name?.startsWith("test_smu_")) await mongoose.connection.dropDatabase();
   await mongoose.disconnect();
@@ -293,4 +295,29 @@ test("guest checkout is isolated and media uploads are staff-only", async () => 
   assert.equal(response.status, 201);
   const media = await fetch(url + (await response.json()).path);
   assert.equal(media.headers.get("content-type"), "image/webp");
+});
+test("public catalog negotiates Brotli, validates batched IDs and keeps private data out", async () => {
+  const product = await sku(3);
+  const list = await fetch(url + "/products?limit=20", { headers: { "accept-encoding": "br" } });
+  assert.equal(list.headers.get("content-encoding"), "br");
+  assert.ok((await list.json()).products.length);
+  const batch = await call("/products/batch?ids=" + product.id);
+  assert.equal(batch.products[0]._id, product.id);
+  assert.equal((await call("/products/batch?ids=bad")).status, 400);
+  const privateResponse = await fetch(url + "/cart", { headers: { "accept-encoding": "br" } });
+  assert.equal(privateResponse.status, 401);
+  assert.equal(privateResponse.headers.get("content-encoding"), null);
+});
+test("cached pages expire on admin edits", { skip: !process.env.REDIS_URL }, async () => {
+  const p = await sku(1),
+    path = "/products?school=" + p.school;
+  const read = async () => {
+    const res = await fetch(url + path);
+    return [res.headers.get("x-catalog-cache"), (await res.json()).products[0].price];
+  };
+  assert.deepEqual(await read(), ["miss", 275]);
+  assert.deepEqual(await read(), ["hit", 275]);
+  const staff = await call("/auth/login", null, { email: "b@example.com", password: "test-password" });
+  assert.equal((await call("/products/" + p.id, staff.token, { price: 290 }, {}, "PUT")).status, 200);
+  assert.deepEqual(await read(), ["miss", 290]);
 });

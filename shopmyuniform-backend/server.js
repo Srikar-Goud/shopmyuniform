@@ -12,4 +12,12 @@ watchDatabase(mongoose.connection.getClient());
 await Promise.all(Object.values(mongoose.models).map((model) => model.init()));
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`ShopMyUniform API running on port ${PORT}`));
+const server = app.listen(PORT, () => console.log(`ShopMyUniform API running on port ${PORT}`));
+import { closeCache } from "./services/cache.js";
+process.once("SIGTERM", () => {
+  server.close(async () => {
+    closeCache();
+    await mongoose.disconnect();
+  });
+  setTimeout(() => process.exit(1), 25000).unref();
+});

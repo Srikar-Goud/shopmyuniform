@@ -1,4 +1,5 @@
 import "dotenv/config";
+import compression from "compression";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
 import mongoose from "mongoose";
@@ -27,6 +28,17 @@ app.disable("x-powered-by");
 app.use(helmet());
 app.use(cors({ origin: origins, credentials: true }));
 app.use(cookieParser());
+// Only compress public resources, never responses containing credentials or PII.
+app.use(
+  compression({
+    threshold: 768,
+    brotli: { enabled: true },
+    filter: (req, res) =>
+      req.method === "GET" &&
+      /^\/api\/(schools|products)(\/|$)/.test(req.originalUrl.split("?")[0]) &&
+      compression.filter(req, res),
+  }),
+);
 import { webhook } from "./services/payments.js";
 app.post("/api/payments/webhook", express.raw({ type: "application/json", limit: "64kb" }), webhook);
 app.use(express.json({ limit: "32kb" }));

@@ -85,3 +85,21 @@ Run npm start from shopmyuniform-backend and npm run dev from shopmyuniform-fron
 4. Use synthetic data on staging. Check invalid PIN and phone rejection, successful checkout, duplicate submission, confirmation, cancellation and one-time restocking. Confirm cross-account denial. Print an order and request a size change on a delivered fixture.
 5. Check staff filtering, edit conflicts, size stock, image upload, packing slips, CSV, announcements and audit records. Verify access denial for ordinary users.
 6. Run mobile Lighthouse more than once on a quiet device and use a high-refresh display to profile frame times. Review deployed cookie behavior and verify email and payment in provider sandboxes.
+
+## Performance and scaling
+
+Set REDIS_URL to a private Redis-compatible endpoint shared by all instances. Storefront listing responses can be reused for 20 seconds and school reads for 60 seconds. Catalog changes, checkout and cancellation rotate the catalog cache generation. Inspect X-Catalog-Cache on GET /api/products for hit, miss or bypass. A stale display is possible during outages. Product detail and checkout always read the database. Cart, account, order and payment responses are never stored in Redis. Only public school and product JSON is eligible for Brotli or gzip negotiation.
+
+The limiter always keeps a local window. A shared Redis counter also enforces the limit across healthy replicas. A Redis outage temporarily reduces enforcement to per-process limits. The cache circuit probes after five seconds and the Gemini circuit after thirty seconds. Watch shop_cache_total and API readiness. Keep payment confirmation and all inventory decisions outside the cache. Run backend tests with TEST_MONGO_URI on a disposable replica set and optionally REDIS_URL pointing to an isolated test Redis. Tests with shared cache enabled verify invalidation after a product edit.
+
+### Two API instances
+
+For a separate self-hosted installation, fill in shopmyuniform-backend/.env with a replica-set URI reachable from containers, a shared signing secret and the browser origin. From the project root run `docker compose up --build`. The private API replicas share MongoDB and an ephemeral Redis instance. Only Nginx is published on 127.0.0.1:8080. Configure the frontend VITE_API_URL with the proxy URL ending in /api. Use a TLS endpoint in production. The Nginx template replaces forwarded client headers and only the proxy address is trusted. Adjust the subnet and trust settings together if needed. Budget MONGO_POOL_SIZE per replica. Nginx uses least connections and passive failure detection. Restart it if Compose replaces a container at a different IP. Do not add this proxy in front of Render's own ingress. Render replicas require a compatible paid plan.
+
+### Interaction checks
+
+- On a fresh browser session, verify logo travel into the header, staggered fabric reveal, thumbnail selection, swipe, pause, previous and next controls. Check scroll-linked depth and sticky collection panels. Reduced motion uses the original stills without WebGL or auto-play.
+- At 360, 768 and 1280 px test keyboard navigation and focus, hover states, dark theme and missing WebGL support.
+- Type several characters quickly, checking one suggestion request after 250 ms. Check saved items load in batches of up to 50.
+- Change a cart quantity on a slow connection, verify the immediate change and the server quote after the response. On a rejected change the original line must be restored.
+- On disposable data hold the final button for 800 ms and release inside it. Leaving the control cancels the gesture. A short tap or keyboard activation requires a second activation. Check that only one order appears.

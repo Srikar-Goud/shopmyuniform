@@ -1,3 +1,5 @@
+import { circuit } from "./breaker.js";
+const modelCircuit = circuit({ cooldown: 30000 });
 import Budget from "../models/Budget.js";
 import { tokens } from "./metrics.js";
 
@@ -22,7 +24,7 @@ export async function generate(client, request, userId) {
     if (err.code === 11000) return null;
     throw err;
   }
-  const response = await client.models.generateContent(request);
+  const response = await modelCircuit(() => client.models.generateContent(request));
   const actual = response.usageMetadata?.totalTokenCount;
   if (Number.isSafeInteger(actual) && actual >= 0) {
     tokens.inc(actual);
