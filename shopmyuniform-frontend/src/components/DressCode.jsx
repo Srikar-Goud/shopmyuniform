@@ -87,6 +87,12 @@ export const recommendedChecks = {
 
 // Illustrations are reference combinations, never SKUs or stock claims.
 const looks = {
+  chirec: [["Fine stripes · navy trim", "#f4f6fa", null, "stripe"]],
+  sarathi: [["Red checks · light collar", "#fff4e8", null, "check"]],
+  bhavan: [
+    ["Activity · blue and navy", "#77b6e6", "#202956"],
+    ["Activity · white and grey", "#ffffff", "#757682"],
+  ],
   bhel: [
     ["PE · grey and navy", "#b0b3bb", "#1f3152"],
   ],
@@ -118,6 +124,14 @@ const meridianNote = [
   "https://meridianschool.in/Admission.html", "Meridian admissions",
 ];
 const references = {
+  dps: [
+    "A shared copy of the October 2023 Cambridge Term 2 circular specifies black shoes and white school socks. It excludes hoodies and smartwatches. Check the current rules for your programme.",
+    "https://scribd.com/document/720304408/Term-2-Student-Circular", "Cambridge · 2023 circular on Scribd",
+  ],
+  dav: [
+    "A shared copy of the 2026–27 cycle test instructions calls for full school uniform and an ID card. Watches and electronic devices are prohibited for the test. The notice does not specify everyday colours.",
+    "https://scribd.com/document/1067376984/Students-Instructions-for-Cycle-Test-1-Vi-x", "Cycle test · 2026–27 instructions on Scribd",
+  ],
   meridian: meridianNote,
   banjara: meridianNote,
   komp: meridianNote,
@@ -160,12 +174,24 @@ export function campusFor(school) {
 function Outfit({ look }) {
   const [label, shirt, bottom, cut] = look;
   const id = useId();
+  const patterned = cut === "stripe" || cut === "check";
+  const trim = cut === "stripe" ? "#1c3359" : shirt;
   const skirt = cut === "skirt" || cut === "pinafore";
   const hem = cut === "shorts" ? 93 : 119;
   return (
     <figure>
       <svg aria-hidden="true" viewBox="0 0 100 128">
         <defs>
+          {patterned && (
+            <pattern id={id + "-fabric"} width="4" height="4" patternUnits="userSpaceOnUse">
+              <rect width="4" height="4" fill={shirt} />
+              {cut === "check" ? (
+                <path d="M1 0V4 M0 1H4" stroke="#ae3442" strokeOpacity=".72" strokeWidth="1.4" />
+              ) : (
+                <path d="M1 0V4 M3 0V4" stroke="#28446c" strokeWidth=".55" />
+              )}
+            </pattern>
+          )}
           <linearGradient id={id}>
             <stop stopColor="#102035" stopOpacity=".16" />
             <stop offset=".4" stopColor="#fff" stopOpacity=".13" />
@@ -174,8 +200,9 @@ function Outfit({ look }) {
         </defs>
         <g stroke="#172438" strokeOpacity=".26" strokeLinejoin="round">
           <g transform={bottom ? undefined : "translate(0 26)"}>
-            <path fill={shirt} d="M37 9 Q50 15 63 9 L81 16 94 40 77 48 73 38 73 60 27 60 27 38 23 48 6 40 19 16Z"/>
-            <path fill={shirt} d="M37 9 L50 21 39 28 30 12Z M63 9 L50 21 61 28 70 12Z"/>
+            <path fill={patterned ? `url(#${id}-fabric)` : shirt} d="M37 9 Q50 15 63 9 L81 16 94 40 77 48 73 38 73 60 27 60 27 38 23 48 6 40 19 16Z"/>
+            {cut === "stripe" && <path d="M7 38L24 46 M93 38L76 46" stroke={trim} strokeOpacity="1" strokeWidth="4" />}
+            <path fill={trim} d="M37 9 L50 21 39 28 30 12Z M63 9 L50 21 61 28 70 12Z"/>
             <path d="M50 21V60 M9 36L25 44 M91 36L75 44 M56 31H68V41L62 44 56 41Z" fill="none"/>
           </g>
           {cut === "pinafore" && <path fill={bottom} d="M28 13L34 10 50 37 66 10 72 13 72 60H28Z"/>}
@@ -214,7 +241,10 @@ export function DressCode({ school }) {
         <h3>{photo ? "Photo reference" : "Dress code unconfirmed"} · {area || school.name}</h3>
         {photo && <>
           <img src={"/campuses/" + id + ".webp"} alt={photo} width="760" height="507" loading="lazy" />
-          <p>{photo} A photo alone cannot confirm the dress code.</p>
+          <div className="outfits">
+            {looks[id]?.map(look => <Outfit key={look[0]} look={look} />)}
+          </div>
+          <p>{photo} These illustrations reflect the photo. Confirm the current dress code before ordering.</p>
         </>}
         {reference && <>
           <p>{reference[0]}</p>
