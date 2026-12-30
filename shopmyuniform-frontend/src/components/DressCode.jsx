@@ -2,6 +2,11 @@ import { useId } from "react";
 import campuses from "../campuses.json";
 
 export const guides = {
+  bhel: [
+    "https://bhavansbhelhyd.com/achievements/INTRODUCTION%20OF%20NEW%20SCHOOL%20UNIFORM.pdf",
+    "White remains the regular school uniform.",
+    "For sports and physical education, the school specifies a grey shirt with navy blue trousers.",
+  ],
   army: [
     "https://www.apsbolarum.edu.in/public/assets/images/documents/School-Uniform26.pdf",
     "White half-sleeve logo shirt and tie. Boys wear grey shorts in I–VI and grey trousers in VII–XII. Girls wear a grey skirt in I–II and a divided skirt from III.",
@@ -9,13 +14,13 @@ export const guides = {
   ],
   hps: [
     "https://www.hpsbegumpet.org.in/school-uniform-details/",
-    "Boys wear khaki shirts with khaki shorts in I–VIII and trousers from IX. Primary girls wear a cream shirt, olive pinafore and matching belt with black cycling shorts.",
-    "Black shoes, khaki socks for boys and white socks for primary girls. Navy cardigan for winter. For PT, a white T-shirt, house shorts, white socks and sports shoes.",
+    "Boys wear khaki shirts with khaki shorts in I–VIII and trousers from IX. Girls in I–XII wear a cream shirt, olive pinafore and matching belt with black cycling shorts.",
+    "Black shoes, khaki socks for boys and white socks for primary girls. Navy cardigan for winter. For PT, wear a white T-shirt with house shorts or, for girls from VI, a house-colour divided skirt. White sports shoes.",
   ],
   ram: [
     "https://hpsramanthapur.org/school-uniform/",
     "Boys wear short-sleeve khaki shirts with shorts, switching to khaki trousers in VIII. Girls wear a cream blouse and olive pinafore.",
-    "Black shoes with khaki socks for boys and white socks for girls. Boys wear a black belt. Check the school’s sports chart for house colours and shorts or divided skirts.",
+    "Black shoes with khaki socks for boys and white socks for girls. Boys wear a black belt. For sports, pair a white round-neck logo T-shirt with house shorts. Girls switch from shorts to a divided skirt in V.",
   ],
   jhps: [
     "https://www.jhpublicschool.com/uniform/",
@@ -30,6 +35,7 @@ export const guides = {
 };
 
 export const recommendedChecks = {
+  bhel: ["White daily uniform", "Grey sports shirt", "Navy blue sports trousers"],
   army: [
     "White shirt",
     "Grey shorts",
@@ -55,6 +61,7 @@ export const recommendedChecks = {
     "Navy cardigan",
     "White PT shirt",
     "House shorts",
+    "House divided skirt",
     "Black shoes",
     "White shoes",
     "Khaki socks",
@@ -70,7 +77,7 @@ export const recommendedChecks = {
     "Black shoes",
     "Khaki socks",
     "White socks",
-    "PT shirt",
+    "White logo PT shirt",
     "House shorts",
     "Divided skirt",
   ],
@@ -80,6 +87,9 @@ export const recommendedChecks = {
 
 // Illustrations are reference combinations, never SKUs or stock claims.
 const looks = {
+  bhel: [
+    ["PE · grey and navy", "#b0b3bb", "#1f3152"],
+  ],
   army: [
     ["White shirt · grey shorts", "#fff", "#777d84", "shorts"],
     ["White shirt · grey skirt", "#fff", "#777d84", "skirt"],
@@ -88,7 +98,7 @@ const looks = {
   hps: [
     ["Boys I–VIII", "#c5ae80", "#b29968", "shorts"],
     ["Boys IX onwards", "#c5ae80", "#b29968"],
-    ["Primary girls", "#fff3d7", "#6a7042", "pinafore"],
+    ["Girls I–XII", "#fff3d7", "#6a7042", "pinafore"],
   ],
   ram: [
     ["Boys before VIII", "#c5ae80", "#b29968", "shorts"],
@@ -98,6 +108,40 @@ const looks = {
   jhps: [
     ["Primary · light shirt", "#f7f6ee"],
     ["Senior secondary · blue top", "#84b3d9"],
+  ],
+};
+
+// Context for campuses with no current full uniform list. Keep this separate
+// from shoppable items and checklists, even when a historical schedule exists.
+const meridianNote = [
+  "An earlier Meridian admissions FAQ lists sportswear on Monday, Wednesday, Friday and Saturday, with regular uniform on Tuesday and Thursday. The original FAQ has moved. Confirm the timetable and colours with this branch.",
+  "https://meridianschool.in/Admission.html", "Meridian admissions",
+];
+const references = {
+  meridian: meridianNote,
+  banjara: meridianNote,
+  komp: meridianNote,
+  kukat: meridianNote,
+  uppal: meridianNote,
+  rockwell: [
+    "Rockwell sends uniform details with the welcome kit after admission. Use that list to check sizes, colours and accessories.",
+    "https://rockwellinternationalschool.com/apply-online-admission-rockwell-international-school-hyderabad", "Rockwell admission process",
+  ],
+  suchitra: [
+    "Suchitra lists uniform and book details with the welcome kit, before orientation. Check the kit for your child’s programme.",
+    "https://suchitra.in/enquire-now", "Suchitra joining steps",
+  ],
+  sarathi: [
+    "The school describes house colours on Saturdays. Its Monday assembly description refers to cabinet and band uniforms.",
+    "https://sarathischool.org/students-life/", "Sarathi student life",
+  ],
+  vidya: [
+    "A secondary source describes Vidyaranya as having no prescribed uniform. Confirm with the school before buying any set.",
+    "https://en.wikipedia.org/wiki/Vidyaranya_High_School", "Secondary source · Wikipedia",
+  ],
+  kv: [
+    "A 2012 report on the KVS network describes red, blue and white checks with grey trousers or skirts. This is historical information. The parade outfit pictured in the directory is ceremonial.",
+    "https://timesofindia.indiatimes.com/city/pune/kendriya-vidyalaya-students-to-get-new-uniforms/articleshow/14690352.cms", "Historical report · Times of India",
   ],
 };
 
@@ -152,6 +196,7 @@ export function DressCode({ school }) {
   const { id, area, url } = school;
   const guide = guides[id];
   const photo = observations[id];
+  const reference = references[id];
   return (
     <section className="dress-code">
       {guide ? <>
@@ -170,6 +215,10 @@ export function DressCode({ school }) {
         {photo && <>
           <img src={"/campuses/" + id + ".webp"} alt={photo} width="760" height="507" loading="lazy" />
           <p>{photo} A photo alone cannot confirm the dress code.</p>
+        </>}
+        {reference && <>
+          <p>{reference[0]}</p>
+          <a href={reference[1]} target="_blank" rel="noreferrer">{reference[2]} ↗</a>
         </>}
         <p>Ask {school.name}{area && " (" + area + ")"} for the current class list before ordering daily wear, sportswear or accessories.</p>
         {url && <a href={url} target="_blank" rel="noreferrer">Visit school website ↗</a>}
