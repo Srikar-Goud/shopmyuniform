@@ -325,3 +325,54 @@
 .kit-planner button:disabled {
   opacity: 0.6;
 }
+
+.collection-guide {
+  margin-block: 16px 24px;
+  border-block: 1px solid rgb(var(--brand) / .2);
+}
+.collection-guide summary {
+  padding: 16px 0;
+  cursor: pointer;
+  font-weight: 600;
+}
+.collection-guide .dress-code {
+  max-width: 660px;
+  padding-bottom: 24px;
+}
+.dress-code p {
+  line-height: 1.6;
+  margin-block: 12px;
+}
+.dress-code a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.dress-code img {
+  margin-top: 16px;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+.outfits {
+  display: flex;
+  gap: 8px;
+  margin-block: 16px 8px;
+}
+.outfits figure {
+  flex: 1 1 0%;
+  min-width: 0;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.outfits svg {
+  width: 100%;
+  max-height: 168px;
+  margin-bottom: 8px;
+  padding: 6px;
+  border-radius: 10px;
+  background: #f1ede4;
+}

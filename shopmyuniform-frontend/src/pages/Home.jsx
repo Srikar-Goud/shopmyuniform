@@ -1,3 +1,4 @@
+import { CollectionGuide } from "../components/DressCode";
 import { Campaign, Rail, Books } from "../components/Editorial";
 import CollectionPicker from "../components/CollectionPicker";
 import SchoolFinder from "../components/SchoolFinder";
@@ -361,6 +362,7 @@ export default function Home() {
             <Link to="/shop">Shop</Link>
           </nav>
         )}
+        <CollectionGuide school={school} />
         <div className="catalog-title">
           <Heading>{heading}</Heading>
           <span role="status">

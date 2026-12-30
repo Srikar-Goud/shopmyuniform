@@ -6,100 +6,11 @@ import ProductImage from "./ProductImage";
 import api from "../api/axios";
 import "./directory.css";
 
-const guides = {
-  army: [
-    "https://www.apsbolarum.edu.in/public/assets/images/documents/School-Uniform26.pdf",
-    "White half-sleeve logo shirt and tie. Boys wear grey shorts in I–VI and grey trousers in VII–XII. Girls wear a grey skirt in I–II and a divided skirt from III.",
-    "Black shoes, steel-grey socks and black hair bands or ribbons. On Wednesdays, wear the house T-shirt, tracksuit, white shoes and socks, and white hair accessories.",
-  ],
-  hps: [
-    "https://www.hpsbegumpet.org.in/school-uniform-details/",
-    "Boys wear khaki shirts with khaki shorts in I–VIII and trousers from IX. Primary girls wear a cream shirt, olive pinafore and matching belt with black cycling shorts.",
-    "Black shoes, khaki socks for boys and white socks for primary girls. Navy cardigan for winter. For PT, a white T-shirt, house shorts, white socks and sports shoes.",
-  ],
-  ram: [
-    "https://hpsramanthapur.org/school-uniform/",
-    "Boys wear short-sleeve khaki shirts with shorts, switching to khaki trousers in VIII. Girls wear a cream blouse and olive pinafore.",
-    "Black shoes with khaki socks for boys and white socks for girls. Boys wear a black belt. Check the school’s sports chart for house colours and shorts or divided skirts.",
-  ],
-  jhps: [
-    "https://www.jhpublicschool.com/uniform/",
-    "The primary guide shows a light shirt with shorts or a pinafore. Secondary pupils switch to trousers with a shirt or tunic. Senior secondary outfits have a blue top.",
-    "Check the school’s illustrated chart for the belt, footwear and the exact combination for each stage.",
-  ],
-  sancta: [
-    "https://innovinc.in/collections/serilingampally",
-    "The shop linked by the school lists uniform shirts, shorts, track pants and house T-shirts.",
-    "The collection also includes socks, Velcro shoes and jackets. Check your child’s house and class before choosing colours.",
-  ],
-};
+import { DressCode, guides, recommendedChecks, campusFor } from "./DressCode";
 
-const recommendedChecks = {
-  army: [
-    "White shirt",
-    "Grey shorts",
-    "Grey trousers",
-    "Grey skirt",
-    "Tie",
-    "House T-shirt",
-    "Tracksuit",
-    "Black shoes",
-    "White shoes",
-    "Steel-grey socks",
-    "White socks",
-    "Hair bands / ribbons",
-  ],
-  hps: [
-    "Khaki shirt",
-    "Khaki shorts",
-    "Khaki trousers",
-    "Cream blouse",
-    "Olive pinafore",
-    "Cycling shorts",
-    "Belt",
-    "Navy cardigan",
-    "White PT shirt",
-    "House shorts",
-    "Black shoes",
-    "White shoes",
-    "Khaki socks",
-    "White socks",
-  ],
-  ram: [
-    "Khaki shirt",
-    "Khaki shorts",
-    "Khaki trousers",
-    "Cream blouse",
-    "Olive pinafore",
-    "Black belt",
-    "Black shoes",
-    "Khaki socks",
-    "White socks",
-    "PT shirt",
-    "House shorts",
-    "Divided skirt",
-  ],
-  sancta: ["Uniform shirt", "Shorts", "Track pants", "House T-shirt", "Socks", "Velcro shoes", "Jacket"],
-  jhps: ["Shirt", "Shorts", "Trousers", "Pinafore", "Tunic", "Belt", "Shoes", "Socks"],
-};
-const basics = [
-  "Shirt",
-  "Trousers",
-  "Shorts",
-  "Skirt",
-  "Pinafore",
-  "Tie",
-  "Sweater",
-  "Blazer",
-  "PE kit",
-  "Shoes",
-  "Socks",
-  "Belt",
-  "Ribbons",
-];
 function KitPlanner({ school }) {
   const options = [
-    ...(recommendedChecks[school.id] || basics),
+    ...recommendedChecks[school.id],
     "School bag",
     "ID holder",
     "Water bottle",
@@ -107,7 +18,7 @@ function KitPlanner({ school }) {
     "Cap",
     "Handkerchief",
   ];
-  const key = "uniform-list:" + (school.id || school._id);
+  const key = "uniform-list:" + school.id;
   const [checked, update] = useState(() => {
     try {
       const saved = JSON.parse(sessionStorage.getItem(key));
@@ -155,7 +66,7 @@ function KitPlanner({ school }) {
 function SchoolSheet({ school, close, chooseSchool }) {
   const dialog = useRef(null);
   const [items, set] = useState(null);
-  const guide = guides[school.id];
+  
   useEffect(() => {
     const el = dialog.current;
     el.showModal();
@@ -192,22 +103,8 @@ function SchoolSheet({ school, close, chooseSchool }) {
         </button>
         <p className="kicker">{school.address}</p>
         <h2 id="school-title">{school.name}</h2>
-        {guide ? (
-          <>
-            <h3>Uniform guide</h3>
-            <p>{guide[1]}</p>
-            <p>{guide[2]}</p>
-            <a href={guide[0]} target="_blank" rel="noreferrer">
-              View {school.id === "sancta" ? "supplier collection" : "school guide"} ↗
-            </a>
-          </>
-        ) : (
-          <p>
-            Check the latest class and house circular with the school before choosing colours, crests or
-            accessories.
-          </p>
-        )}
-        <KitPlanner school={school} />
+        <DressCode school={school} />
+        {recommendedChecks[school.id] && <KitPlanner school={school} />}
         {school._id ? (
           <>
             <h3>In the store</h3>
@@ -250,11 +147,9 @@ function SchoolSheet({ school, close, chooseSchool }) {
             <strong>Directory only.</strong> No store collection is linked to this campus.
           </p>
         )}
-        {school.url && (
+        {school.photo && (
           <div className="credits">
-            <a href={school.url} target="_blank" rel="noreferrer">
-              School website ↗
-            </a>
+            {guides[school.id] && <a href={school.url} target="_blank" rel="noreferrer">School website ↗</a>}
             <a href={school.photo} target="_blank" rel="noreferrer">
               Photo source ↗
             </a>
@@ -272,9 +167,9 @@ export default function SchoolFinder({ schools, error, chooseSchool }) {
     [stock, filter] = useState(false);
   const rows = campuses.map((c) => {
     const match = schools?.find(
-      (s) => s.name === c.name && s.address?.toLowerCase().includes(c.area.toLowerCase()),
+      (s) => campusFor(s)?.id === c.id,
     );
-    return { ...c, address: c.area + ", " + (c.id === "kv" ? "Secunderabad" : "Hyderabad"), ...match };
+    return { ...c, address: c.area + ", " + (c.id === "kv" ? "Secunderabad" : "Hyderabad"), ...match, id: c.id };
   });
   const extra = (schools || []).filter((s) => !rows.some((c) => c._id === s._id));
   const query = term.toLowerCase().trim();
@@ -339,7 +234,7 @@ export default function SchoolFinder({ schools, error, chooseSchool }) {
             </span>
             <span className="campus-line">{s.address}</span>
             <span className="campus-tag">
-              {s._id ? "Shop collection" : guides[s.id] ? "Uniform guide" : "School details"}
+              {s._id ? "Shop collection" : guides[s.id] ? "Uniform guide" : "Check dress code"}
             </span>
           </button>
         ))}
