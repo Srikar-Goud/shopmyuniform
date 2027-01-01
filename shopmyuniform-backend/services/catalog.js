@@ -9,7 +9,7 @@ export function publicProduct(product) {
   };
 }
 
-// Round robin within a bounded window, preserving newest first per category.
+// Round robin within a bounded window, preferring different campuses per round.
 const order = [
   "Shirt",
   "Trousers",
@@ -29,8 +29,15 @@ export function featured(rows) {
     groups.get(row.category).push(row);
   }
   const result = [];
-  for (let i = 0; result.length < rows.length; i++) {
-    for (const group of groups.values()) if (i < group.length) result.push(group[i]);
+  while (result.length < rows.length) {
+    const seen = new Set();
+    for (const group of groups.values()) {
+      if (!group.length) continue;
+      const next = group.findIndex((row) => !seen.has(String(row.school?._id)));
+      const [item] = group.splice(Math.max(0, next), 1);
+      seen.add(String(item.school?._id));
+      result.push(item);
+    }
   }
   return result;
 }
