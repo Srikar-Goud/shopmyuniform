@@ -217,3 +217,15 @@
     gap: 3px;
   }
 }
+.catalog-note {
+  margin: 8px 0 20px;
+  max-width: 72ch;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.product-card:has(.catalog-example), .product-photo:has(.catalog-example) {
+  aspect-ratio: 1;
+}
+.catalog-example {
+  object-fit: contain;
+}

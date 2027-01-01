@@ -30,3 +30,24 @@ for (const row of previews) {
   assert.ok(Object.keys(row.school || {}).every((k) => ["_id", "name"].includes(k)));
 }
 console.log("Verified", links.length, "routes and", previews.length, "public previews");
+
+import { exampleImage, gallery } from "../src/catalogImages.mjs";
+import { access } from "node:fs/promises";
+const cases = [
+  ["Shirt", "Blue Oxford Shirt", "wear1"],
+  ["PE Kit", "Sports Shorts", "gear15"],
+  ["Accessory", "School Socks - Pack of 6", "gear9"],
+  ["Shoes", "Velcro School Shoes", "gear11"],
+  ["Skirt", "Grey Pleated Skirt", "lower5"],
+  ["Tie", "Green House Tie", "wear14"],
+];
+for (const [category, name, key] of cases) {
+  const src = exampleImage({ category, name });
+  assert.equal(src, "/catalog/" + key + ".webp");
+  await access("dist" + src);
+}
+assert.deepEqual(gallery({images: ["https://placehold.co/600", "/media/abc"]}), ["/media/abc"]);
+for (const item of previews) {
+  const src = exampleImage(item);
+  if (src) await access("dist" + src);
+}

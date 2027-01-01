@@ -1,3 +1,4 @@
+import { gallery } from "../catalogImages.mjs";
 import { Skeleton } from "../components/Placeholder";
 import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
@@ -86,6 +87,8 @@ export default function ProductDetail() {
         document.title = p.name + " · ShopMyUniform";
         const meta = document.querySelector('meta[name="description"]');
         if (meta) meta.content = (p.description || p.name).slice(0, 160);
+        show(0);
+        count(1);
         set(p);
         const saved = sessionStorage.getItem("size:" + id);
         pick(p.sizes.find((s) => s.stock > 0 && s.label === saved)?.label || "");
@@ -135,7 +138,8 @@ export default function ProductDetail() {
       say(e.response?.data?.message || "Could not add item. Try again.");
     }
   }
-  const photo = <ProductImage key={image} product={{ ...product, images: product.images?.slice(image) }} />;
+  const images = gallery(product);
+  const photo = <ProductImage key={image} product={{ ...product, images: images.slice(image) }} />;
   return (
     <article className="store-width py-10">
       <nav className="mb-6 text-sm">
@@ -161,8 +165,8 @@ export default function ProductDetail() {
             </button>
             <div className="flex justify-center items-center w-[120vw] h-[120vh]">{photo}</div>
           </dialog>
-          {product.images?.length > 1 &&
-            product.images.map((src, i) => (
+          {images.length > 1 &&
+            images.map((src, i) => (
               <button key={src} aria-pressed={image === i} className="p-1 w-20 h-24" onClick={() => show(i)}>
                 <img
                   loading="lazy"
@@ -183,9 +187,9 @@ export default function ProductDetail() {
           <h1 className="font-display text-4xl">{product.name}</h1>
           <p className="text-xl">₹{product.price}</p>
           <p>{product.description}</p>
-          {(!product.images?.[0] || product.images[0].startsWith("https://placehold.co/")) && (
+          {!images.length && (
             <p className="text-sm">
-              Illustration only. Check the current colour, cut and crest with your school before ordering.
+              AI-generated style reference. Check the current colour, cut and crest with your school before ordering.
             </p>
           )}
           {product.school?.name === "Hyderabad Public School" &&

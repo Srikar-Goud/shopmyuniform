@@ -123,8 +123,15 @@ export default function Home() {
     setSlow(false);
     const delay = setTimeout(() => setSlow(true), 1200);
     setFailed(false);
-    api
-      .get("/products", { params: { ...filters, page }, signal: controller.signal })
+    const sort = filters.sort || (filters.category || filters.q ? "" : "featured");
+    const request = (order) =>
+      api.get("/products", { params: { ...filters, sort: order, page }, signal: controller.signal });
+    request(sort)
+      .catch(error => {
+        // A rolling API deployment may still have replicas with price sorting only.
+        if (error.response?.status === 400 && ["featured", "newest"].includes(sort)) return request("");
+        throw error;
+      })
       .then(({ data }) => {
         if (controller.signal.aborted) return;
         setTotal(data.total);
@@ -377,6 +384,7 @@ export default function Home() {
                 : total + " " + (total === 1 ? "item" : "items")}
           </span>
         </div>
+        <p className="catalog-note">AI-generated examples show the fit and style where product photos are unavailable. Check your school’s colours and crest before ordering.</p>
         <section id="search" className="relative z-20">
           <div className="shop-tools">
             {/* SEARCH INPUT */}
@@ -561,7 +569,8 @@ export default function Home() {
               value={filters.sort}
               onChange={(e) => setFilters({ ...filters, sort: e.target.value })}
             >
-              <option value="">Newest</option>
+              <option value="">{filters.category || filters.q ? "Newest" : "Featured"}</option>
+              {(!filters.category && !filters.q || filters.sort === "newest") && <option value="newest">Newest first</option>}
               <option value="low">Price ↑</option>
               <option value="high">Price ↓</option>
             </select>
@@ -576,7 +585,7 @@ export default function Home() {
                     size: "Size " + filters.size,
                     min: "From ₹" + filters.min,
                     max: "Up to ₹" + filters.max,
-                    sort: filters.sort === "low" ? "Price ↑" : "Price ↓",
+                    sort: filters.sort === "newest" ? "Newest" : filters.sort === "low" ? "Price ↑" : "Price ↓",
                   }[k] || filters[k];
                 return (
                   <button

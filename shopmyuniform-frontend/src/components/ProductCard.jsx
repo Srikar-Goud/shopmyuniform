@@ -1,3 +1,4 @@
+import { gallery } from "../catalogImages.mjs";
 import { motion } from "framer-motion";
 import { useRef, useState } from "react";
 import { useCart } from "../context/CartContext";
@@ -33,6 +34,7 @@ export default function ProductCard({ product }) {
       wait(false);
     }
   }
+  const images = gallery(product);
   const inStockSizes = product.sizes?.filter((s) => s.stock > 0).length || 0;
 
   return (
@@ -49,13 +51,14 @@ export default function ProductCard({ product }) {
           className="product-card flex aspect-[4/3] items-center justify-center overflow-hidden bg-cream text-navy/25"
         >
           <ProductImage product={product} />
-          {product.images?.length > 1 && (
+          {images.length > 1 && (
             <img
               width="480"
               height="600"
               decoding="async"
               className="alternate"
-              src={imageUrl(product.images[1])}
+              src={imageUrl(images[1])}
+              onError={e => { e.currentTarget.hidden = true; }}
               alt=""
               loading="lazy"
             />
