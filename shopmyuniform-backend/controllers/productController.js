@@ -1,3 +1,4 @@
+import { publicProduct, featured } from "../services/catalog.js";
 import { readCatalog, invalidateCatalog } from "../services/cache.js";
 import { after, cursorFor } from "../utils/cursor.js";
 import Product from "../models/Product.js";
@@ -6,19 +7,38 @@ import Product from "../models/Product.js";
 const pending = new Map();
 async function fetchPage(filter, page, limit, cursor, sort) {
   const query = Product.find({ ...filter, ...after(cursor) })
-    .populate("school", "name")
-    .sort(sort ? { price: sort === "low" ? 1 : -1, _id: 1 } : { createdAt: -1, _id: -1 })
+    .populate("school", "name address")
+    .sort(
+      ["low", "high"].includes(sort)
+        ? { price: sort === "low" ? 1 : -1, _id: 1 }
+        : { createdAt: -1, _id: -1 },
+    )
     .lean();
   if (cursor !== undefined) {
     const rows = await query.limit(limit + 1);
     const nextCursor = rows.length > limit ? cursorFor(rows[limit - 1]) : null;
-    return JSON.stringify({ products: rows.slice(0, limit), nextCursor });
+    return JSON.stringify({
+      products: rows.slice(0, limit).map(publicProduct),
+      nextCursor,
+    });
   }
-  const [products, total] = await Promise.all([
-    query.skip((page - 1) * limit).limit(limit),
+  const offset = (page - 1) * limit;
+  // Use whole pages so successive windows never overlap, even with custom limits.
+  const windowSize = sort === "featured" ? Math.floor(100 / limit) * limit : limit;
+  const start = offset - (offset % windowSize);
+  const [rows, total] = await Promise.all([
+    query.skip(start).limit(windowSize),
     Product.countDocuments(filter),
   ]);
-  return JSON.stringify({ products, total, page, pages: Math.ceil(total / limit) });
+  const products = (sort === "featured" ? featured(rows) : rows)
+    .slice(offset - start, offset - start + limit)
+    .map(publicProduct);
+  return JSON.stringify({
+    products,
+    total,
+    page,
+    pages: Math.ceil(total / limit),
+  });
 }
 
 // GET /api/products?school=&category=&q=&gender=&page=&limit=
@@ -42,15 +62,20 @@ export const listProducts = async (req, res, next) => {
       return res.status(400).json({ message: "Invalid catalog filters or pagination" });
     }
     if (
-      (sort && !["low", "high"].includes(sort)) ||
+      (sort && !["low", "high", "featured", "newest"].includes(sort)) ||
       [min, max].some((v) => v && !/^\d{1,8}$/.test(v)) ||
+      (min && max && Number(min) > Number(max)) ||
       (sort && req.query.cursor !== undefined)
     )
       return res.status(400).json({ message: "Invalid price range or sort" });
     const filter = { isActive: true };
 
     if (size) filter.sizes = { $elemMatch: { label: size, stock: { $gt: 0 } } };
-    if (min || max) filter.price = { ...(min && { $gte: Number(min) }), ...(max && { $lte: Number(max) }) };
+    if (min || max)
+      filter.price = {
+        ...(min && { $gte: Number(min) }),
+        ...(max && { $lte: Number(max) }),
+      };
     if (school) filter.school = school;
     if (category) filter.category = category;
     if (gender) filter.gender = gender;
@@ -60,7 +85,20 @@ export const listProducts = async (req, res, next) => {
     if (cursor !== undefined && typeof cursor !== "string") {
       return res.status(400).json({ message: "Invalid cursor" });
     }
-    const key = JSON.stringify([min, max, size, sort, school, category, q, gender, page, limit, cursor]);
+    const key = JSON.stringify([
+      "catalog-v2",
+      min,
+      max,
+      size,
+      sort,
+      school,
+      category,
+      q,
+      gender,
+      page,
+      limit,
+      cursor,
+    ]);
     if (!pending.has(key)) {
       pending.set(
         key,
@@ -78,11 +116,14 @@ export const listProducts = async (req, res, next) => {
 
 export const getProduct = async (req, res, next) => {
   try {
-    const product = await Product.findOne({ _id: req.params.id, isActive: true })
-      .populate("school", "name")
+    const product = await Product.findOne({
+      _id: req.params.id,
+      isActive: true,
+    })
+      .populate("school", "name address")
       .lean();
     if (!product) return res.status(404).json({ message: "Product not found" });
-    res.json({ product });
+    res.json({ product: publicProduct(product) });
   } catch (err) {
     next(err);
   }

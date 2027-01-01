@@ -106,10 +106,6 @@ const run = async () => {
     },
   ];
 
-  // Placeholder images.
-  // These can be replaced later with real uniform photography.
-  const image = (name) => `https://placehold.co/600x600/png?text=${encodeURIComponent(name)}`;
-
   // -------------------------------------------------------------------------
   // PRODUCT TEMPLATES
   // 10 categories × 10 products = 100 products
@@ -315,7 +311,7 @@ const run = async () => {
 
         price,
 
-        images: [image(fullName)],
+        images: [],
 
         sizes:
           categoryData.category === "Shoes"

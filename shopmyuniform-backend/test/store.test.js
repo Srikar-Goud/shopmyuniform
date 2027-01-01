@@ -321,3 +321,38 @@ test("cached pages expire on admin edits", { skip: !process.env.REDIS_URL }, asy
   assert.equal((await call("/products/" + p.id, staff.token, { price: 290 }, {}, "PUT")).status, 200);
   assert.deepEqual(await read(), ["miss", 290]);
 });
+
+test("featured catalog mixes categories, preserves pagination and cleans legacy images", async () => {
+  const school = new mongoose.Types.ObjectId();
+  const url = "/media/" + new mongoose.Types.ObjectId();
+  const rows = await Product.insertMany(
+    Array.from({ length: 103 }, (_, i) => ({
+      name: "Sample " + i,
+      school,
+      category: i < 50 ? "Shirt" : "Shoes",
+      price: i + 1,
+      images: ["https://placehold.co/600", url],
+    })),
+  );
+  const path = "/products?school=" + school;
+  const ids = [];
+  for (let page = 1; page <= 4; page++) {
+    const data = await call(path + "&sort=featured&limit=30&page=" + page);
+    assert.equal(data.total, 103);
+    if (page === 1)
+      assert.deepEqual(
+        data.products.slice(0, 2).map((p) => p.category),
+        ["Shirt", "Shoes"],
+      );
+    for (const item of data.products) {
+      assert.deepEqual(item.images, [url]);
+      ids.push(item._id);
+    }
+  }
+  assert.equal(new Set(ids).size, 103);
+  assert.equal(ids.length, 103);
+  assert.deepEqual((await call("/products/" + rows[0]._id)).product.images, [url]);
+  assert.deepEqual((await call("/products/batch?ids=" + rows[0]._id)).products[0].images, [url]);
+  assert.equal((await call(path + "&min=30&max=2")).status, 400);
+  assert.equal((await call(path + "&sort=low")).products[0].price, 1);
+});

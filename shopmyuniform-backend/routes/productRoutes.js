@@ -1,3 +1,4 @@
+import { publicProduct } from "../services/catalog.js";
 import { record } from "./admin.js";
 import { throttle } from "../services/cache.js";
 import { body, product } from "../middleware/validation.js";
@@ -20,9 +21,9 @@ router.get("/batch", throttle("batch", 120), async (req, res) => {
   if (!ids.length || ids.length > 50 || ids.some((id) => !/^[a-f0-9]{24}$/.test(id)))
     return res.status(400).json({ message: "Invalid product list" });
   const products = await Product.find({ _id: { $in: ids }, isActive: true })
-    .populate("school", "name")
+    .populate("school", "name address")
     .lean();
-  res.json({ products });
+  res.json({ products: products.map(publicProduct) });
 });
 router.get("/:id", getProduct);
 router.post("/", protect, requireAdmin, record, body(product), createProduct);
